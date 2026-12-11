@@ -1,0 +1,3177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CLASSIC ROCK | Menú Digital &amp; Cocina en Tiempo Real</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: UnifrakturMaguntia, Cinzel Decorative, Oswald e Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Inter:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&family=UnifrakturMaguntia&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- QRCode.js desde CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            rock: {
+              black: '#0d0d0f',
+              chalkboard: '#16161a',
+              card: '#1d1d22',
+              red: '#dc2626',
+              redBright: '#ef4444',
+              amber: '#f59e0b',
+              chalk: '#f5f2eb',
+              muted: '#a8a29e'
+            }
+          },
+          fontFamily: {
+            gothic: ['"UnifrakturMaguntia"', '"Cinzel Decorative"', 'serif'],
+            cinzel: ['"Cinzel Decorative"', 'serif'],
+            rock: ['"Oswald"', 'sans-serif'],
+            sans: ['"Inter"', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Estética de pizarra oscura texturizada */
+    body {
+      background-color: #0d0d0f;
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 0),
+        radial-gradient(rgba(220, 38, 38, 0.08) 1px, transparent 0),
+        linear-gradient(180deg, #09090b 0%, #16161a 50%, #0d0d0f 100%);
+      background-size: 22px 22px, 38px 38px, 100% 100%;
+      background-position: 0 0, 14px 14px, 0 0;
+      color: #f5f2eb;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Cuadros de bandera de carreras blanco y negro */
+    .checkered-flag {
+      background-image:
+        linear-gradient(45deg, #f5f2eb 25%, transparent 25%),
+        linear-gradient(-45deg, #f5f2eb 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #f5f2eb 75%),
+        linear-gradient(-45deg, transparent 75%, #f5f2eb 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+      opacity: 0.24;
+    }
+
+    /* Marco estilo tiza desgastada */
+    .chalk-card {
+      border: 2px solid rgba(245, 242, 235, 0.72);
+      box-shadow:
+        0 0 0 1px rgba(0, 0, 0, 0.85),
+        inset 0 0 22px rgba(0, 0, 0, 0.8),
+        0 10px 24px rgba(0, 0, 0, 0.65);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .chalk-card:hover {
+      border-color: #ef4444;
+      box-shadow:
+        0 0 20px rgba(220, 38, 38, 0.35),
+        inset 0 0 20px rgba(0, 0, 0, 0.75);
+    }
+
+    .chalk-card.drag-over {
+      border-color: #22c55e !important;
+      background-color: rgba(34, 197, 94, 0.14) !important;
+      transform: scale(1.015);
+    }
+
+    /* Cinta roja detrás de cada título de plato */
+    .red-brush-title {
+      background: linear-gradient(90deg, #991b1b 0%, #dc2626 50%, #991b1b 100%);
+      clip-path: polygon(1.5% 6%, 98.5% 0%, 100% 94%, 0% 100%);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.7);
+    }
+
+    .chalk-title-shadow {
+      text-shadow: 2px 3px 0 #000, 0 0 24px rgba(220, 38, 38, 0.55);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #qrPrintableArea, #qrPrintableArea * {
+        visibility: visible;
+      }
+      #qrPrintableArea {
+        position: fixed;
+        inset: 0;
+        margin: auto;
+        width: 320px;
+        height: fit-content;
+        border: 3px solid #000 !important;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col relative selection:bg-rock-red selection:text-white">
+
+  <!-- Esquinas con cuadros de carreras blanco y negro -->
+  <div class="checkered-flag fixed top-0 left-0 w-24 h-24 sm:w-32 sm:h-32 pointer-events-none z-0" style="clip-path: polygon(0 0, 100% 0, 0 100%);"></div>
+  <div class="checkered-flag fixed top-0 right-0 w-24 h-24 sm:w-32 sm:h-32 pointer-events-none z-0" style="clip-path: polygon(0 0, 100% 0, 100% 100%);"></div>
+
+  <!-- Header Principal Estilo VectorPOS -->
+  <header class="sticky top-0 z-40 bg-rock-black/95 backdrop-blur-md border-b border-stone-800 shadow-2xl">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Marca CLASSIC ROCK y badge de mesa -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-rock-red flex items-center justify-center shadow-md shadow-red-950 border border-red-400/40 shrink-0">
+          <svg class="w-6 h-6 text-rock-chalk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"/>
+            <path d="M14 10V8a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"/>
+            <path d="M10 10.5V5a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v9"/>
+            <path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="font-cinzel font-black tracking-wider text-base sm:text-xl text-rock-chalk uppercase">CLASSIC ROCK</span>
+            <span id="qrTableLockBadge" class="hidden text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-rock-red text-white border border-red-300/40 shadow">
+              📍 MESA 1
+            </span>
+          </div>
+          <p class="text-[10px] sm:text-xs font-rock tracking-[0.16em] text-stone-400 uppercase">
+            MENÚ DIGITAL &amp; COCINA EN TIEMPO REAL
+          </p>
+        </div>
+      </div>
+
+      <!-- Botones de Acción Rápida en la Barra Superior -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <button
+          type="button"
+          onclick="openQrModal()"
+          class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-stone-900 hover:bg-stone-800 border border-amber-500/40 text-amber-300 text-xs font-semibold flex items-center gap-1.5 transition-all shadow"
+          title="Generar códigos QR por mesa"
+        >
+          <span>📲</span>
+          <span class="hidden sm:inline">QR Mesas</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="openKitchenView()"
+          id="btnOpenKitchen"
+          class="px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-stone-900 hover:bg-stone-800 border border-rock-red/60 text-rock-chalk text-xs font-bold flex items-center gap-1.5 transition-all shadow"
+        >
+          <span>👨‍🍳</span>
+          <span>Cocina</span>
+          <span id="kitchenActiveBadge" class="px-1.5 py-0.2 text-[10px] rounded-full bg-rock-red text-white font-extrabold">0</span>
+        </button>
+
+        <!-- Navegación Menú / Mi Orden -->
+        <nav class="flex bg-stone-900/95 p-1 rounded-xl border border-stone-800">
+          <button onclick="switchMainView('menu')" id="navMenuBtn" class="px-2.5 sm:px-3 py-1 rounded-lg text-xs font-semibold transition-all bg-rock-red text-white shadow">
+            Menú
+          </button>
+          <button onclick="switchMainView('my-orders')" id="navMyOrdersBtn" class="px-2.5 sm:px-3 py-1 rounded-lg text-xs font-semibold transition-all text-stone-400 hover:text-white flex items-center gap-1">
+            <span>Mi Orden</span>
+            <span id="myOrdersBadge" class="hidden px-1.5 py-0.2 text-[10px] rounded-full bg-amber-500 text-black font-bold">0</span>
+          </button>
+        </nav>
+
+        <!-- Botón Carrito Escritorio -->
+        <button onclick="toggleCart(true)" class="hidden lg:flex items-center gap-2 bg-rock-red hover:bg-rock-redBright text-white px-3.5 py-2 rounded-xl transition-all shadow-md shadow-red-950/60">
+          <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+          <span class="text-xs font-extrabold" id="topCartCount">0</span>
+          <span class="opacity-60">|</span>
+          <span class="text-xs font-extrabold" id="topCartTotal">$0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 pt-4 pb-28 relative z-10">
+
+    <!-- =================================================================== -->
+    <!-- VISTA 1: MENÚ DIGITAL INTERACTIVO (CLIENTE)                         -->
+    <!-- =================================================================== -->
+    <section id="viewMenu" class="space-y-6">
+
+      <!-- Banner Hero Pizarra CLASSIC ROCK -->
+      <div class="relative rounded-2xl overflow-hidden border border-stone-800 bg-gradient-to-b from-black/95 via-stone-900/80 to-black/95 p-5 sm:p-7 text-center shadow-2xl">
+        <!-- Rayos Rojos Decorativos -->
+        <svg class="w-8 h-12 sm:w-12 sm:h-16 text-rock-red absolute left-4 sm:left-12 top-5 opacity-95 -rotate-12" viewBox="0 0 24 24" fill="currentColor">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+        </svg>
+        <svg class="w-8 h-12 sm:w-12 sm:h-16 text-rock-red absolute right-4 sm:right-12 top-5 opacity-95 rotate-12" viewBox="0 0 24 24" fill="currentColor">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+        </svg>
+
+        <p class="font-cinzel font-bold tracking-[0.25em] text-xs sm:text-sm text-amber-400 uppercase mb-1">
+          ⚡ CLASSIC ROCK • BAR &amp; PARRILLA ⚡
+        </p>
+        <h1 class="font-gothic text-5xl sm:text-7xl text-rock-chalk chalk-title-shadow tracking-wide leading-none my-1">
+          Menú
+        </h1>
+        <div class="w-48 sm:w-72 h-2 bg-rock-red mx-auto mt-2 rounded-full shadow-[0_0_16px_#dc2626]" style="clip-path: polygon(0 45%, 50% 0%, 100% 45%, 85% 100%, 15% 100%);"></div>
+
+        <!-- Selector rápido de Mesa en el Banner -->
+        <div class="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs sm:text-sm">
+          <span class="text-stone-400">Ubicación del pedido:</span>
+          <div id="heroTableSelectorWrapper" class="inline-flex items-center gap-1.5 bg-stone-900 border border-stone-700 rounded-xl px-3 py-1.5">
+            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-rock-redBright"></i>
+            <select id="heroTableSelect" onchange="setSelectedTable(this.value)" class="bg-transparent text-rock-chalk font-bold focus:outline-none cursor-pointer">
+              <!-- Opciones Mesa 1..12 + Barra / Domicilio -->
+            </select>
+          </div>
+          <span id="heroLockedNotice" class="hidden inline-flex items-center gap-1.5 bg-rock-red/20 border border-rock-red/50 text-rock-chalk font-bold px-3 py-1 rounded-xl">
+            <i data-lucide="qr-code" class="w-3.5 h-3.5 text-rock-redBright"></i>
+            <span id="heroLockedText">Mesa asignada por QR</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Barra de Categorías y Buscador en Tiempo Real -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <button onclick="filterCategory('all')" data-cat="all" class="cat-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-rock tracking-wider uppercase transition-all bg-rock-red text-white shadow-md shadow-red-950/60 border border-red-400/30 shrink-0">
+            Todos (5)
+          </button>
+          <button onclick="filterCategory('Picadas')" data-cat="Picadas" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-rock tracking-wider uppercase transition-all bg-rock-card text-stone-300 hover:text-white border border-stone-700/80 shrink-0">
+            🔥 Picadas
+          </button>
+          <button onclick="filterCategory('Hamburguesas & Sándwich')" data-cat="Hamburguesas & Sándwich" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-rock tracking-wider uppercase transition-all bg-rock-card text-stone-300 hover:text-white border border-stone-700/80 shrink-0">
+            🍔 Hamburguesas &amp; Sándwich
+          </button>
+          <button onclick="filterCategory('Entradas')" data-cat="Entradas" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-rock tracking-wider uppercase transition-all bg-rock-card text-stone-300 hover:text-white border border-stone-700/80 shrink-0">
+            🥟 Entradas
+          </button>
+        </div>
+
+        <div class="relative w-full md:w-72">
+          <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input
+            type="text"
+            id="searchInput"
+            oninput="renderProducts()"
+            placeholder="Buscar plato o ingrediente..."
+            class="w-full bg-rock-card border border-stone-700/90 focus:border-rock-red rounded-xl pl-9 pr-3 py-2 text-xs sm:text-sm text-rock-chalk placeholder-stone-500 focus:outline-none transition-colors"
+          />
+        </div>
+      </div>
+
+      <!-- Grid de Productos -->
+      <div id="productsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6"></div>
+
+      <!-- Estado vacío de búsqueda -->
+      <div id="emptySearchState" class="hidden text-center py-12 bg-rock-card/60 rounded-2xl border border-stone-800">
+        <p class="font-rock text-xl text-stone-300 uppercase">No encontramos ese plato en el menú</p>
+        <p class="text-xs text-stone-500 mt-1">Intenta buscando "chorizo", "nuggets", "empanadas", "pollo" o "carne".</p>
+        <button onclick="resetFilters()" class="mt-4 px-4 py-2 bg-rock-red text-white text-xs font-bold rounded-xl">Ver todo el menú</button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VISTA 2: SEGUIMIENTO EN VIVO DE LA ORDEN DEL CLIENTE                -->
+    <!-- =================================================================== -->
+    <section id="viewMyOrders" class="hidden space-y-5">
+      <div class="flex items-center justify-between border-b border-stone-800 pb-3">
+        <div>
+          <h2 class="font-rock text-2xl sm:text-3xl uppercase tracking-wide text-rock-chalk">Estado de Mi Orden</h2>
+          <p class="text-xs text-stone-400">Actualización en tiempo real desde la cocina de CLASSIC ROCK</p>
+        </div>
+        <button onclick="switchMainView('menu')" class="px-3.5 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-xs font-semibold text-rock-chalk flex items-center gap-1.5 transition-colors">
+          <i data-lucide="plus" class="w-4 h-4 text-rock-redBright"></i>
+          <span>Pedir más</span>
+        </button>
+      </div>
+
+      <div id="myOrdersListContainer" class="space-y-4"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VISTA 3: PANEL PROTEGIDO DE COCINA + ARQUEO DE CAJA EN TIEMPO REAL  -->
+    <!-- =================================================================== -->
+    <section id="viewKitchen" class="hidden space-y-6">
+      <!-- Pantalla de Login / Autorización de Cocina -->
+      <div id="kitchenLoginBox" class="max-w-md mx-auto my-8 chalk-card bg-rock-card/95 rounded-2xl p-6 sm:p-8 text-center space-y-5">
+        <div class="w-16 h-16 rounded-2xl bg-rock-red/20 border border-rock-red/50 mx-auto flex items-center justify-center text-3xl shadow-lg">
+          👨‍🍳
+        </div>
+        <div>
+          <span class="text-[11px] font-rock uppercase tracking-widest text-rock-redBright">ÁREA RESTRINGIDA • CLASSIC ROCK</span>
+          <h2 class="font-rock text-3xl uppercase text-rock-chalk mt-1">Autorización de Cocina</h2>
+          <p class="text-xs sm:text-sm text-stone-400 mt-1">
+            Ingresa tu nombre autorizado de turno para gestionar las comandas y el arqueo de caja.
+          </p>
+        </div>
+
+        <form onsubmit="handleKitchenLogin(event)" class="space-y-3 text-left">
+          <div>
+            <label for="kitchenPasswordInput" class="block text-xs font-bold uppercase tracking-wider text-stone-300 mb-1.5">
+              Palabra Clave de Turno
+            </label>
+            <input
+              type="password"
+              id="kitchenPasswordInput"
+              autocomplete="off"
+              placeholder="Ingresa tu palabra clave secreta..."
+              class="w-full bg-stone-950 border border-stone-700 focus:border-rock-red rounded-xl px-4 py-3 text-sm text-white placeholder-stone-500 focus:outline-none"
+            />
+          </div>
+
+          <p id="kitchenLoginError" class="hidden text-xs font-semibold text-red-400 bg-red-950/60 border border-red-500/40 rounded-xl px-3 py-2">
+            ❌ Acceso denegado. Palabra clave no autorizada.
+          </p>
+
+          <button type="submit" class="w-full bg-rock-red hover:bg-rock-redBright text-white font-rock uppercase tracking-wider text-base py-3 rounded-xl shadow-lg shadow-red-950/60 transition-all">
+            Ingresar a Cocina
+          </button>
+        </form>
+
+        <button type="button" onclick="switchMainView('menu')" class="text-xs text-stone-400 hover:text-white underline">
+          Volver al menú de clientes
+        </button>
+      </div>
+
+      <!-- Tablero KDS + Arqueo de Caja Activo -->
+      <div id="kitchenDashboard" class="hidden space-y-5">
+        <!-- Cabecera Cocina -->
+        <div class="bg-stone-950/90 border border-stone-800 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-xl">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-rock-red flex items-center justify-center text-2xl shadow">👨‍🍳</div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 class="font-rock text-2xl sm:text-3xl uppercase text-rock-chalk leading-none">Comandas en Cocina</h2>
+                <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 animate-pulse">EN VIVO</span>
+              </div>
+              <p class="text-xs text-stone-400 mt-1">
+                Personal autorizado: <strong id="kitchenStaffName" class="text-amber-300 uppercase">Turno</strong> • Timbre sonoro activo
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" onclick="openBulkPhotoModal()" class="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/60 text-xs font-extrabold text-amber-200 flex items-center gap-1.5 shadow">
+              <span>📸 Gestionar Fotos</span>
+            </button>
+            <button type="button" onclick="openMenuEditorModal()" class="px-3 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 border border-amber-400/50 text-xs font-extrabold text-amber-300 flex items-center gap-1.5 shadow">
+              <span>⚙️ Editar Menú y Precios</span>
+            </button>
+            <button type="button" onclick="playKitchenBell()" class="px-3 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 border border-stone-700 text-xs font-semibold text-stone-200 flex items-center gap-1.5">
+              <span>🔔 Probar timbre</span>
+            </button>
+            <button type="button" onclick="toggleArchivedOrders()" id="btnToggleArchived" class="px-3 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 border border-stone-700 text-xs font-semibold text-stone-300">
+              📦 Ver archivados
+            </button>
+            <button type="button" onclick="logoutKitchen()" class="px-3 py-2 rounded-xl bg-red-950/60 hover:bg-red-900/60 border border-red-500/40 text-xs font-bold text-red-300">
+              Cerrar turno
+            </button>
+          </div>
+        </div>
+
+        <!-- ARQUEO DE CAJA DEL TURNO EN TIEMPO REAL (4 TARJETAS FINANCIERAS) -->
+        <div class="bg-stone-950/95 border-2 border-amber-500/40 rounded-2xl p-4 sm:p-5 shadow-2xl space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-800 pb-2.5">
+            <div class="flex items-center gap-2">
+              <span class="text-lg">📊</span>
+              <div>
+                <h3 class="font-rock text-lg sm:text-xl uppercase tracking-wide text-amber-300 leading-none">
+                  Arqueo de Caja del Turno (Pedidos Listos)
+                </h3>
+                <p class="text-[11px] text-stone-400 mt-0.5">
+                  Suma automáticamente cada comanda marcada como <strong class="text-emerald-400">Listo / Entregado</strong>
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onclick="openResetShiftModal()"
+              class="px-3 py-1.5 rounded-xl bg-stone-900 hover:bg-red-950/70 border border-stone-700 hover:border-red-500/50 text-xs font-bold text-amber-300 hover:text-red-300 transition-all flex items-center gap-1.5 shadow"
+            >
+              <span>🔄 Reiniciar turno</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <!-- Tarjeta 1: Efectivo -->
+            <div class="bg-stone-900/95 border border-emerald-500/40 rounded-xl p-3.5 flex flex-col justify-between shadow-inner">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">💵 Efectivo</span>
+                <span id="cashCountBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300">0 órdenes</span>
+              </div>
+              <p id="cashTotalAmount" class="font-rock text-2xl sm:text-3xl font-black text-white mt-2 tracking-tight">$0</p>
+            </div>
+
+            <!-- Tarjeta 2: Nequi / Transferencia -->
+            <div class="bg-stone-900/95 border border-purple-500/40 rounded-xl p-3.5 flex flex-col justify-between shadow-inner">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-purple-300">📱 Nequi / Transferencia</span>
+                <span id="nequiCountBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-300">0 órdenes</span>
+              </div>
+              <p id="nequiTotalAmount" class="font-rock text-2xl sm:text-3xl font-black text-white mt-2 tracking-tight">$0</p>
+            </div>
+
+            <!-- Tarjeta 3: Datáfono / Tarjeta -->
+            <div class="bg-stone-900/95 border border-sky-500/40 rounded-xl p-3.5 flex flex-col justify-between shadow-inner">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-sky-300">💳 Datáfono / Tarjeta</span>
+                <span id="cardCountBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300">0 órdenes</span>
+              </div>
+              <p id="cardTotalAmount" class="font-rock text-2xl sm:text-3xl font-black text-white mt-2 tracking-tight">$0</p>
+            </div>
+
+            <!-- Tarjeta 4: Total Listo (Turno) -->
+            <div class="bg-gradient-to-br from-amber-500/20 via-stone-900 to-rock-red/20 border-2 border-amber-400/70 rounded-xl p-3.5 flex flex-col justify-between shadow-lg">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-amber-300">💰 Total Listo (Turno)</span>
+                <span id="shiftTotalCountBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-400 text-black">0 listas</span>
+              </div>
+              <p id="shiftGrandTotalAmount" class="font-rock text-2xl sm:text-3xl font-black text-amber-300 mt-2 tracking-tight drop-shadow">$0</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Resumen rápido de estados de comandas activas -->
+        <div class="grid grid-cols-3 gap-3">
+          <div class="bg-stone-900/90 border border-amber-500/40 rounded-xl p-3 text-center">
+            <span class="block text-[11px] font-bold uppercase text-amber-400">Pendientes</span>
+            <span id="kdsCountPending" class="font-rock text-2xl sm:text-3xl text-white">0</span>
+          </div>
+          <div class="bg-stone-900/90 border border-rock-red/50 rounded-xl p-3 text-center">
+            <span class="block text-[11px] font-bold uppercase text-rock-redBright">En Preparación</span>
+            <span id="kdsCountPreparing" class="font-rock text-2xl sm:text-3xl text-white">0</span>
+          </div>
+          <div class="bg-stone-900/90 border border-emerald-500/40 rounded-xl p-3 text-center">
+            <span class="block text-[11px] font-bold uppercase text-emerald-400">Listos</span>
+            <span id="kdsCountReady" class="font-rock text-2xl sm:text-3xl text-white">0</span>
+          </div>
+        </div>
+
+        <!-- Grid de Tarjetas KDS -->
+        <div id="kitchenOrdersGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Barra Flotante Inferior de Carrito -->
+  <div id="floatingCartBar" class="fixed bottom-0 inset-x-0 z-30 p-3 sm:p-4 bg-gradient-to-t from-black via-black/95 to-transparent pointer-events-none transition-transform duration-300 translate-y-full">
+    <div class="max-w-3xl mx-auto pointer-events-auto">
+      <button onclick="toggleCart(true)" class="w-full bg-rock-red hover:bg-rock-redBright text-white rounded-2xl p-3.5 sm:px-6 shadow-[0_8px_30px_rgba(220,38,38,0.6)] border border-red-400/40 flex items-center justify-between transition-all active:scale-[0.99]">
+        <div class="flex items-center gap-3">
+          <span id="floatingCartCount" class="w-8 h-8 rounded-xl bg-black/35 font-extrabold text-sm flex items-center justify-center border border-white/20">0</span>
+          <div class="text-left">
+            <span class="block font-rock uppercase tracking-wider text-sm sm:text-base leading-tight">Ver Mi Pedido</span>
+            <span class="block text-[11px] text-red-100 opacity-90" id="floatingModeText">Ubicación: Mesa 1</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="floatingCartTotal" class="font-extrabold text-base sm:text-lg tracking-tight">$0</span>
+          <i data-lucide="chevron-right" class="w-5 h-5"></i>
+        </div>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: PERSONALIZACIÓN DE PLATO Y NOTAS ESPECÍFICAS                 -->
+  <!-- ===================================================================== -->
+  <div id="productModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-rock-chalkboard border-t-2 sm:border-2 border-rock-chalk/75 w-full max-w-lg rounded-t-3xl sm:rounded-2xl overflow-hidden shadow-2xl transform transition-all max-h-[92vh] flex flex-col">
+      <div class="relative p-4 sm:p-5 bg-gradient-to-b from-stone-900 to-rock-chalkboard border-b border-stone-800 flex items-start justify-between gap-4">
+        <div>
+          <span id="modalProductCategory" class="text-[10px] font-rock uppercase tracking-widest px-2 py-0.5 rounded bg-rock-red/20 text-rock-redBright border border-rock-red/30">Categoría</span>
+          <h3 id="modalProductTitle" class="font-rock text-2xl sm:text-3xl uppercase text-rock-chalk tracking-wide mt-1">Nombre del Plato</h3>
+          <p id="modalProductPrice" class="font-extrabold text-xl text-rock-redBright mt-0.5">$0</p>
+        </div>
+        <button onclick="closeProductModal()" class="p-2 rounded-xl bg-stone-800/80 hover:bg-stone-700 text-stone-300 hover:text-white transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-5 flex-1">
+        <!-- Visual del plato -->
+        <div class="relative rounded-2xl overflow-hidden border border-stone-700/90 bg-stone-950 aspect-[16/10] shadow-inner flex items-center justify-center">
+          <div id="modalVisualContainer" class="w-full h-full flex items-center justify-center"></div>
+          <div id="modalStaffPhotoActions" class="hidden absolute bottom-2.5 right-2.5 items-center gap-1.5">
+            <button
+              id="modalResetPhotoBtn"
+              type="button"
+              onclick="resetSingleProductPhoto(state.modalProduct?.id)"
+              class="hidden bg-stone-900/90 hover:bg-stone-800 text-stone-300 text-xs font-semibold px-2.5 py-1.5 rounded-xl border border-stone-600 backdrop-blur-sm shadow-lg"
+            >
+              Restaurar original
+            </button>
+            <button
+              type="button"
+              onclick="triggerSinglePhotoUpload(state.modalProduct?.id)"
+              class="bg-black/85 hover:bg-rock-red text-rock-chalk text-xs font-semibold px-3 py-1.5 rounded-xl border border-white/25 backdrop-blur-sm flex items-center gap-1.5 shadow-lg transition-colors"
+            >
+              <span>📷 Cambiar foto</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Ingredientes -->
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-stone-400 mb-2">Ingredientes del plato</h4>
+          <ul id="modalProductIngredients" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></ul>
+        </div>
+
+        <!-- Preferencias rápidas y notas específicas -->
+        <div>
+          <label for="modalNotesInput" class="block text-xs font-bold uppercase tracking-wider text-amber-300 mb-2">
+            📝 Preferencias / Notas para este plato
+          </label>
+          <div class="flex flex-wrap gap-1.5 mb-2.5">
+            <button type="button" onclick="toggleItemQuickPref(this, 'Sin cebolla')" class="item-pref-chip text-xs px-3 py-1.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-stone-200 border border-stone-700 transition-colors">Sin cebolla</button>
+            <button type="button" onclick="toggleItemQuickPref(this, 'Sin tomate')" class="item-pref-chip text-xs px-3 py-1.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-stone-200 border border-stone-700 transition-colors">Sin tomate</button>
+            <button type="button" onclick="toggleItemQuickPref(this, 'Salsa aparte')" class="item-pref-chip text-xs px-3 py-1.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-stone-200 border border-stone-700 transition-colors">Salsa aparte</button>
+            <button type="button" onclick="toggleItemQuickPref(this, 'Sin ají')" class="item-pref-chip text-xs px-3 py-1.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-stone-200 border border-stone-700 transition-colors">Sin ají</button>
+            <button type="button" onclick="toggleItemQuickPref(this, 'Bien asado')" class="item-pref-chip text-xs px-3 py-1.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-stone-200 border border-stone-700 transition-colors">Bien asado</button>
+            <button type="button" onclick="toggleItemQuickPref(this, 'Para llevar')" class="item-pref-chip text-xs px-3 py-1.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-stone-200 border border-stone-700 transition-colors">Para llevar</button>
+          </div>
+          <textarea
+            id="modalNotesInput"
+            rows="2"
+            placeholder="Escribe aquí cualquier instrucción específica para cocina..."
+            class="w-full bg-stone-900/90 border border-stone-700 focus:border-rock-red rounded-xl p-3 text-sm text-rock-chalk placeholder-stone-500 focus:outline-none"
+          ></textarea>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-5 bg-stone-950 border-t border-stone-800 flex items-center gap-3">
+        <div class="flex items-center bg-stone-900 border border-stone-700 rounded-xl p-1">
+          <button type="button" onclick="changeModalQty(-1)" class="w-10 h-10 rounded-lg hover:bg-stone-800 text-rock-chalk flex items-center justify-center font-bold text-lg transition-colors">−</button>
+          <span id="modalQtyValue" class="w-9 text-center font-extrabold text-base text-white">1</span>
+          <button type="button" onclick="changeModalQty(1)" class="w-10 h-10 rounded-lg hover:bg-stone-800 text-rock-chalk flex items-center justify-center font-bold text-lg transition-colors">+</button>
+        </div>
+
+        <button type="button" onclick="confirmAddFromModal()" class="flex-1 bg-rock-red hover:bg-rock-redBright text-white font-bold py-3.5 px-4 rounded-xl shadow-lg shadow-red-950/60 flex items-center justify-between transition-all active:scale-[0.98]">
+          <span class="font-rock uppercase tracking-wider text-sm sm:text-base">Agregar al pedido</span>
+          <span id="modalSubtotalBtn" class="font-extrabold text-sm sm:text-base">$0</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: GENERADOR DE CÓDIGOS QR POR MESA ('📲 QR Mesas')             -->
+  <!-- ===================================================================== -->
+  <div id="qrModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-3 sm:p-4">
+    <div class="bg-rock-chalkboard border-2 border-stone-700 w-full max-w-lg rounded-2xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
+      <div class="p-4 sm:p-5 bg-stone-950 border-b border-stone-800 flex items-center justify-between">
+        <div>
+          <h3 class="font-rock text-xl sm:text-2xl uppercase text-rock-chalk tracking-wide">📲 Generador QR por Mesa</h3>
+          <p class="text-xs text-stone-400">Imprime o descarga el código QR para colocar en cada mesa del bar</p>
+        </div>
+        <button onclick="closeQrModal()" class="p-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-stone-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-5 flex-1">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase text-stone-300 mb-1.5">Seleccionar Mesa (1 - 12)</label>
+            <select id="qrTableSelect" onchange="handleQrTableSelectChange(this.value)" class="w-full bg-stone-900 border border-stone-700 focus:border-rock-red rounded-xl px-3 py-2.5 text-sm text-white font-bold focus:outline-none">
+              <!-- Opciones 1 a 12 -->
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-stone-300 mb-1.5">O Mesa / Zona Personalizada</label>
+            <input
+              type="text"
+              id="qrCustomTableInput"
+              oninput="generateTableQr(this.value)"
+              placeholder="Ej: Barra 1, Terraza, VIP"
+              class="w-full bg-stone-900 border border-stone-700 focus:border-rock-red rounded-xl px-3 py-2.5 text-sm text-white placeholder-stone-500 focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <!-- Tarjeta Imprimible del QR -->
+        <div id="qrPrintableArea" class="bg-white text-black rounded-2xl p-6 border-4 border-rock-red shadow-xl max-w-xs mx-auto text-center space-y-3">
+          <div class="bg-black text-white py-2 px-3 rounded-xl">
+            <span class="font-cinzel font-black tracking-widest text-lg block">CLASSIC ROCK</span>
+            <span class="text-[10px] tracking-[0.2em] text-amber-400 uppercase font-bold">BAR &amp; PARRILLA</span>
+          </div>
+
+          <div class="py-1">
+            <span id="qrCardTableBadge" class="inline-block bg-rock-red text-white font-rock font-bold text-2xl px-5 py-1 rounded-xl uppercase tracking-wider shadow">
+              MESA 1
+            </span>
+          </div>
+
+          <!-- Contenedor del Código QR -->
+          <div id="qrCodeRenderBox" class="w-48 h-48 mx-auto bg-white p-2 rounded-xl border-2 border-stone-200 flex items-center justify-center"></div>
+
+          <p class="font-rock uppercase text-base font-bold text-stone-900 tracking-wide">
+            📱 Escanea para pedir desde tu mesa
+          </p>
+          <p class="text-[10px] text-stone-500 break-all font-mono" id="qrUrlPreviewText"></p>
+        </div>
+
+        <!-- Botones de acción QR -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <button type="button" onclick="downloadQrPng()" class="bg-rock-red hover:bg-rock-redBright text-white font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>Descargar PNG</span>
+          </button>
+          <button type="button" onclick="window.print()" class="bg-stone-800 hover:bg-stone-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 border border-stone-700">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            <span>Imprimir Tarjeta</span>
+          </button>
+          <button type="button" onclick="copyQrUrl()" class="bg-stone-800 hover:bg-stone-700 text-amber-300 font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 border border-stone-700">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>Copiar Link</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: GESTOR MASIVO DE FOTOS REALES ('📸 Cargar Fotos')            -->
+  <!-- ===================================================================== -->
+  <div id="bulkPhotoModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-3 sm:p-4">
+    <div class="bg-rock-chalkboard border-2 border-stone-700 w-full max-w-2xl rounded-2xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
+      <div class="p-4 sm:p-5 bg-stone-950 border-b border-stone-800 flex items-center justify-between">
+        <div>
+          <h3 class="font-rock text-xl sm:text-2xl uppercase text-rock-chalk tracking-wide">📸 Fotos Reales del Menú CLASSIC ROCK</h3>
+          <p class="text-xs text-stone-400">Asigna tus fotografías reales para cada plato (se guardan en tu navegador)</p>
+        </div>
+        <button onclick="closeBulkPhotoModal()" class="p-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-stone-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="bulkPhotoList" class="p-4 sm:p-5 overflow-y-auto space-y-3 flex-1"></div>
+
+      <div class="p-4 bg-stone-950 border-t border-stone-800 flex items-center justify-between gap-3">
+        <button type="button" onclick="resetAllCustomPhotos()" class="px-3.5 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-stone-400 hover:text-white text-xs font-semibold border border-stone-700">
+          Restaurar fotos base
+        </button>
+        <button type="button" onclick="closeBulkPhotoModal()" class="px-5 py-2.5 rounded-xl bg-rock-red hover:bg-rock-redBright text-white font-rock uppercase tracking-wider text-sm shadow">
+          Listo, guardar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: CONFIRMACIÓN PERSONALIZADA PARA REINICIAR TURNO DE CAJA      -->
+  <!-- ===================================================================== -->
+  <div id="resetShiftModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
+    <div class="bg-rock-chalkboard border-2 border-amber-500/60 w-full max-w-md rounded-2xl p-6 shadow-2xl space-y-4 text-center">
+      <div class="w-14 h-14 rounded-2xl bg-amber-500/20 border border-amber-400/50 mx-auto flex items-center justify-center text-3xl">
+        🔄
+      </div>
+      <h3 class="font-rock text-2xl uppercase text-rock-chalk">¿Cerrar y Reiniciar Turno?</h3>
+      <p class="text-xs sm:text-sm text-stone-300 leading-relaxed">
+        Esto pondrá en <strong>$0</strong> los contadores de <strong>Efectivo</strong>, <strong>Nequi / Transferencia</strong>, <strong>Datáfono</strong> y <strong>Total Listo (Turno)</strong> para iniciar una nueva jornada.
+      </p>
+      <div class="grid grid-cols-2 gap-3 pt-2">
+        <button type="button" onclick="closeResetShiftModal()" class="py-2.5 px-4 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-bold">
+          Cancelar
+        </button>
+        <button type="button" onclick="confirmResetShift()" class="py-2.5 px-4 rounded-xl bg-rock-red hover:bg-rock-redBright text-white text-xs font-bold shadow-lg">
+          Sí, reiniciar a $0
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 5: EDITOR DE MENÚ, PRECIOS Y DISPONIBILIDAD (SIN TOCAR CÓDIGO)  -->
+  <!-- ===================================================================== -->
+  <div id="menuEditorModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-3 sm:p-4">
+    <div class="bg-rock-chalkboard border-2 border-amber-500/60 w-full max-w-3xl rounded-2xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
+      <div class="p-4 sm:p-5 bg-stone-950 border-b border-stone-800 flex items-center justify-between gap-3">
+        <div>
+          <span class="text-[10px] font-rock uppercase tracking-widest text-amber-400">ADMINISTRACIÓN • CLASSIC ROCK</span>
+          <h3 class="font-rock text-xl sm:text-2xl uppercase text-rock-chalk tracking-wide">⚙️ Editar Menú, Precios y Disponibilidad</h3>
+          <p class="text-xs text-stone-400">Modifica nombres, precios en COP, ingredientes o marca platos como agotados al instante</p>
+        </div>
+        <button type="button" onclick="closeMenuEditorModal()" class="p-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-stone-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="menuEditorList" class="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1"></div>
+
+      <div class="p-4 bg-stone-950 border-t border-stone-800 flex flex-wrap items-center justify-between gap-3">
+        <button type="button" onclick="resetMenuEditsToDefault()" class="px-3.5 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-stone-300 hover:text-white text-xs font-semibold border border-stone-700">
+          Restaurar menú original
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeMenuEditorModal()" class="px-4 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-bold">
+            Cancelar
+          </button>
+          <button type="button" onclick="saveMenuEditsFromModal()" class="px-5 py-2.5 rounded-xl bg-rock-red hover:bg-rock-redBright text-white font-rock uppercase tracking-wider text-sm shadow-lg">
+            💾 Guardar Cambios del Menú
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- PANEL LATERAL DEL CARRITO ('Mi Pedido')                               -->
+  <!-- ===================================================================== -->
+  <div id="cartDrawer" class="fixed inset-0 z-50 hidden justify-end bg-black/80 backdrop-blur-sm">
+    <div class="fixed inset-0" onclick="toggleCart(false)"></div>
+    <aside class="relative z-10 w-full max-w-md bg-rock-chalkboard border-l-2 border-stone-700 h-full flex flex-col shadow-2xl">
+      <!-- Encabezado Carrito -->
+      <div class="p-4 sm:p-5 bg-stone-950 border-b border-stone-800 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-rock-red/20 border border-rock-red/50 flex items-center justify-center text-rock-redBright">
+            <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-rock text-xl uppercase tracking-wide text-rock-chalk leading-none">Mi Pedido</h3>
+            <span class="text-xs text-stone-400">CLASSIC ROCK • Comanda en Vivo</span>
+          </div>
+        </div>
+        <button onclick="toggleCart(false)" class="p-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-stone-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5">
+        <!-- Lista de items en el carrito -->
+        <div id="cartItemsContainer" class="space-y-3"></div>
+
+        <!-- Formulario de envío a cocina -->
+        <div id="checkoutFormSection" class="hidden space-y-4 pt-4 border-t border-stone-800">
+          <!-- Número de Mesa -->
+          <div>
+            <label class="block text-xs font-bold text-stone-300 uppercase mb-1.5">Ubicación / Número de Mesa *</label>
+            <div id="cartTableSelectContainer">
+              <select id="cartTableSelect" onchange="setSelectedTable(this.value)" class="w-full bg-stone-900 border border-stone-700 focus:border-rock-red rounded-xl px-3 py-2.5 text-sm text-white font-bold focus:outline-none">
+                <!-- Opciones Mesa 1..12 + Barra / Domicilio -->
+              </select>
+            </div>
+            <div id="cartTableLockedBanner" class="hidden bg-rock-red/20 border border-rock-red/50 rounded-xl px-3.5 py-2.5 flex items-center justify-between">
+              <span class="text-xs font-extrabold text-rock-chalk flex items-center gap-2">
+                <i data-lucide="lock" class="w-4 h-4 text-rock-redBright"></i>
+                <span id="cartTableLockedText">Mesa 1 (Bloqueada por QR)</span>
+              </span>
+              <span class="text-[10px] uppercase font-bold text-red-300">QR Verificado</span>
+            </div>
+          </div>
+
+          <!-- Nombre opcional del cliente -->
+          <div>
+            <label class="block text-xs font-bold text-stone-300 uppercase mb-1">Tu Nombre (Opcional)</label>
+            <input type="text" id="customerNameInput" placeholder="Ej: Carlos, Mesa amigos..." class="w-full bg-stone-900 border border-stone-700 focus:border-rock-red rounded-xl px-3 py-2.5 text-sm text-white placeholder-stone-500 focus:outline-none" />
+          </div>
+
+          <!-- SECCIÓN DESTACADA: NOTAS GENERALES PARA COCINA -->
+          <div class="bg-amber-500/10 border border-amber-500/40 rounded-2xl p-3.5 space-y-2.5">
+            <label for="generalKitchenNotesInput" class="block text-xs font-extrabold uppercase tracking-wider text-amber-300">
+              📝 Notas Generales para Cocina
+            </label>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="toggleGeneralNoteChip(this, 'Sin cebolla')" class="gen-note-chip text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-stone-900 hover:bg-stone-800 text-stone-200 border border-stone-700 transition-colors">Sin cebolla</button>
+              <button type="button" onclick="toggleGeneralNoteChip(this, 'Sin tomate')" class="gen-note-chip text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-stone-900 hover:bg-stone-800 text-stone-200 border border-stone-700 transition-colors">Sin tomate</button>
+              <button type="button" onclick="toggleGeneralNoteChip(this, 'Salsa aparte')" class="gen-note-chip text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-stone-900 hover:bg-stone-800 text-stone-200 border border-stone-700 transition-colors">Salsa aparte</button>
+              <button type="button" onclick="toggleGeneralNoteChip(this, 'Sin ají')" class="gen-note-chip text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-stone-900 hover:bg-stone-800 text-stone-200 border border-stone-700 transition-colors">Sin ají</button>
+              <button type="button" onclick="toggleGeneralNoteChip(this, 'Bien asado')" class="gen-note-chip text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-stone-900 hover:bg-stone-800 text-stone-200 border border-stone-700 transition-colors">Bien asado</button>
+              <button type="button" onclick="toggleGeneralNoteChip(this, 'Para llevar')" class="gen-note-chip text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-stone-900 hover:bg-stone-800 text-stone-200 border border-stone-700 transition-colors">Para llevar</button>
+            </div>
+            <textarea
+              id="generalKitchenNotesInput"
+              rows="2"
+              placeholder="Ej: Todo sin cebolla, traer servilletas extra..."
+              class="w-full bg-stone-950 border border-stone-700 focus:border-amber-400 rounded-xl p-2.5 text-xs sm:text-sm text-white placeholder-stone-500 focus:outline-none"
+            ></textarea>
+          </div>
+
+          <!-- Método de Pago -->
+          <div>
+            <label class="block text-xs font-bold text-stone-300 uppercase mb-1.5">Método de Pago</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" onclick="selectPaymentMethod('Efectivo')" data-pay="Efectivo" class="pay-method-btn active py-2.5 px-2 rounded-xl border border-rock-red bg-rock-red/20 text-white text-xs font-bold flex flex-col items-center gap-1 transition-all">
+                <i data-lucide="banknote" class="w-4 h-4 text-emerald-400"></i>
+                <span>Efectivo</span>
+              </button>
+              <button type="button" onclick="selectPaymentMethod('Nequi / Transferencia')" data-pay="Nequi / Transferencia" class="pay-method-btn py-2.5 px-2 rounded-xl border border-stone-700 bg-stone-900 text-stone-300 hover:text-white text-xs font-bold flex flex-col items-center gap-1 transition-all">
+                <i data-lucide="smartphone" class="w-4 h-4 text-purple-400"></i>
+                <span>Nequi / Transf.</span>
+              </button>
+              <button type="button" onclick="selectPaymentMethod('Datáfono / Tarjeta')" data-pay="Datáfono / Tarjeta" class="pay-method-btn py-2.5 px-2 rounded-xl border border-stone-700 bg-stone-900 text-stone-300 hover:text-white text-xs font-bold flex flex-col items-center gap-1 transition-all">
+                <i data-lucide="credit-card" class="w-4 h-4 text-sky-400"></i>
+                <span>Datáfono</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pie del Carrito -->
+      <div id="cartFooterSection" class="hidden p-4 sm:p-5 bg-stone-950 border-t border-stone-800 space-y-2.5">
+        <div class="space-y-1 text-sm">
+          <div class="flex justify-between text-stone-400">
+            <span>Subtotal</span>
+            <span id="cartSubtotalText">$0</span>
+          </div>
+          <div class="flex justify-between text-lg font-extrabold text-rock-chalk pt-2 border-t border-stone-800">
+            <span>TOTAL A PAGAR</span>
+            <span id="cartGrandTotalText" class="text-rock-redBright">$0</span>
+          </div>
+        </div>
+
+        <button type="button" id="btnSubmitOrder" onclick="submitOrder()" class="w-full bg-rock-red hover:bg-rock-redBright text-white font-bold py-3.5 px-5 rounded-xl shadow-lg shadow-red-950/70 flex items-center justify-center gap-2 transition-all active:scale-[0.99]">
+          <i data-lucide="flame" class="w-5 h-5"></i>
+          <span class="font-rock uppercase tracking-wider text-base">Enviar Pedido a Cocina</span>
+        </button>
+
+        <button type="button" onclick="shareCartViaWhatsApp()" class="w-full bg-emerald-700/90 hover:bg-emerald-600 text-white font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 transition-all">
+          <i data-lucide="message-circle" class="w-4 h-4"></i>
+          <span>Compartir resumen por WhatsApp</span>
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Input oculto para subir foto -->
+  <input type="file" id="singlePhotoInput" accept="image/*" class="hidden" onchange="handleSingleFileChange(event)" />
+
+  <!-- Notificación Toast -->
+  <div id="toastNotification" class="fixed top-16 right-4 z-50 transform translate-x-[135%] transition-transform duration-300 max-w-xs w-full bg-stone-900 border-l-4 border-rock-red text-rock-chalk p-3.5 rounded-xl shadow-2xl flex items-center gap-3">
+    <div class="w-8 h-8 rounded-lg bg-rock-red/20 flex items-center justify-center text-rock-redBright shrink-0">
+      <i data-lucide="bell-ring" class="w-5 h-5"></i>
+    </div>
+    <div class="text-xs sm:text-sm font-medium" id="toastMessage">Acción completada</div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SCRIPT DE SINCRONIZACIÓN FIRESTORE EN TIEMPO REAL                     -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, addDoc, updateDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'classic-rock-bar-app';
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let useCloudSync = false;
+
+    async function initRealtimeBackend() {
+      try {
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          const firebaseConfig = JSON.parse(__firebase_config);
+          const app = initializeApp(firebaseConfig);
+          auth = getAuth(app);
+          db = getFirestore(app);
+
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+          currentUser = auth.currentUser;
+          useCloudSync = true;
+          listenToCloudOrders();
+          listenToCloudMenuConfig();
+          return;
+        }
+      } catch (err) {
+        console.warn('Iniciando en modo sincronización local de respaldo:', err);
+      }
+
+      loadLocalOrders();
+      window.addEventListener('storage', (e) => {
+        if (e.key === LOCAL_ORDERS_KEY || e.key === SHIFT_RESET_KEY) {
+          loadLocalOrders(true);
+        }
+        if (e.key === PHOTOS_STORAGE_KEY || e.key === MENU_EDITS_STORAGE_KEY) {
+          loadEffectiveMenuItems();
+          renderProducts();
+        }
+      });
+    }
+
+    function listenToCloudMenuConfig() {
+      if (!db || !currentUser) return;
+      const menuConfigRef = doc(db, 'artifacts', appId, 'public', 'data', 'config', 'menu_settings');
+      onSnapshot(
+        menuConfigRef,
+        (docSnap) => {
+          if (docSnap.exists()) {
+            const data = docSnap.data();
+            if (data.photos) {
+              try {
+                localStorage.setItem(PHOTOS_STORAGE_KEY, JSON.stringify(data.photos));
+              } catch (e) {}
+            }
+            if (data.edits) {
+              try {
+                localStorage.setItem(MENU_EDITS_STORAGE_KEY, JSON.stringify(data.edits));
+              } catch (e) {}
+            }
+            loadEffectiveMenuItems();
+            renderProducts();
+          }
+        },
+        (error) => {
+          console.error('Error escuchando configuración del menú:', error);
+        }
+      );
+    }
+
+    window.syncMenuConfigToCloud = async function() {
+      if (!useCloudSync || !db || !currentUser) return;
+      try {
+        const menuConfigRef = doc(db, 'artifacts', appId, 'public', 'data', 'config', 'menu_settings');
+        await setDoc(menuConfigRef, {
+          photos: getCustomPhotos(),
+          edits: JSON.parse(localStorage.getItem(MENU_EDITS_STORAGE_KEY) || '{}'),
+          updatedAt: Date.now()
+        }, { merge: true });
+      } catch (e) {
+        console.warn('No se pudo sincronizar configuración del menú en la nube:', e);
+      }
+    };
+
+    function listenToCloudOrders() {
+      if (!db || !currentUser) return;
+      const ordersCol = collection(db, 'artifacts', appId, 'public', 'data', 'orders');
+      onSnapshot(
+        ordersCol,
+        (snapshot) => {
+          const incoming = [];
+          snapshot.forEach((docSnap) => {
+            incoming.push({ id: docSnap.id, ...docSnap.data() });
+          });
+          incoming.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+          handleIncomingOrdersList(incoming);
+        },
+        (error) => {
+          console.error('Error escuchando pedidos en vivo:', error);
+          loadLocalOrders();
+        }
+      );
+    }
+
+    window.persistNewOrder = async function(orderPayload) {
+      if (useCloudSync && db && currentUser) {
+        const ordersCol = collection(db, 'artifacts', appId, 'public', 'data', 'orders');
+        const docRef = await addDoc(ordersCol, orderPayload);
+        return docRef.id;
+      } else {
+        const list = getLocalOrders();
+        const localId = 'ORD-' + Date.now();
+        list.push({ id: localId, ...orderPayload });
+        localStorage.setItem(LOCAL_ORDERS_KEY, JSON.stringify(list));
+        handleIncomingOrdersList(list);
+        return localId;
+      }
+    };
+
+    window.updateOrderStatusBackend = async function(orderId, newStatus, extraFields = {}) {
+      const updateObj = { status: newStatus, updatedAt: Date.now(), ...extraFields };
+      if (useCloudSync && db && currentUser) {
+        const orderRef = doc(db, 'artifacts', appId, 'public', 'data', 'orders', orderId);
+        await updateDoc(orderRef, updateObj);
+      } else {
+        const list = getLocalOrders();
+        const idx = list.findIndex(o => o.id === orderId);
+        if (idx > -1) {
+          list[idx] = { ...list[idx], ...updateObj };
+          localStorage.setItem(LOCAL_ORDERS_KEY, JSON.stringify(list));
+          handleIncomingOrdersList(list);
+        }
+      }
+    };
+
+    window.__bootFirebase = initRealtimeBackend;
+  </script>
+
+  <!-- ===================================================================== -->
+  <!-- SCRIPT PRINCIPAL DE LÓGICA DE MENÚ, QR, COCINA Y ARQUEO DE CAJA       -->
+  <!-- ===================================================================== -->
+  <script>
+    const PHOTOS_STORAGE_KEY = 'classic_rock_menu_photos_v1';
+    const MENU_EDITS_STORAGE_KEY = 'classic_rock_menu_edits_v1';
+    const LOCAL_ORDERS_KEY = 'classic_rock_orders_live_v1';
+    const MY_ORDER_IDS_KEY = 'classic_rock_my_order_ids_v1';
+    const KITCHEN_STAFF_KEY = 'classic_rock_kitchen_staff_v1';
+    const SHIFT_RESET_KEY = 'classic_rock_shift_reset_ts_v1';
+    const AUTHORIZED_KITCHEN_NAMES = ['gabriel', 'luna', 'sebastian'];
+
+    // Catálogo base de CLASSIC ROCK con rutas relativas exactas de las 5 fotografías reales
+    const DEFAULT_MENU_ITEMS = [
+      {
+        id: 'picada-nugget',
+        name: 'Picada Nugget',
+        price: 19000,
+        category: 'Picadas',
+        badge: '🔥 Favorita',
+        imageFile: 'picada-nugget.jpg',
+        available: true,
+        ingredients: ['Papa francesa', 'Papa criolla', 'Nuggets'],
+        svgArt: `
+          <svg viewBox="0 0 320 210" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="bgNug" cx="50%" cy="50%" r="70%">
+                <stop offset="0%" stop-color="#292524"/><stop offset="100%" stop-color="#0c0a09"/>
+              </radialGradient>
+              <linearGradient id="fryG" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fde047"/><stop offset="100%" stop-color="#ca8a04"/>
+              </linearGradient>
+              <radialGradient id="nugG" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#f59e0b"/><stop offset="65%" stop-color="#b45309"/><stop offset="100%" stop-color="#78350f"/>
+              </radialGradient>
+              <radialGradient id="crioG" cx="35%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#fef08a"/><stop offset="70%" stop-color="#eab308"/><stop offset="100%" stop-color="#854d0e"/>
+              </radialGradient>
+            </defs>
+            <rect width="320" height="210" fill="url(#bgNug)"/>
+            <rect x="42" y="18" width="236" height="174" rx="22" fill="#9ca3af" opacity="0.92"/>
+            <rect x="52" y="45" width="36" height="110" rx="6" fill="#f8fafc"/>
+            <rect x="56" y="50" width="28" height="46" rx="3" fill="#dc2626"/>
+            <rect x="56" y="102" width="28" height="48" rx="3" fill="#e7d5b8"/>
+            <line x1="66" y1="68" x2="42" y2="26" stroke="#cbd5e1" stroke-width="3.5" stroke-linecap="round"/>
+            <rect x="96" y="28" width="168" height="154" rx="16" fill="#291d16" stroke="#443227" stroke-width="3"/>
+            <g fill="url(#fryG)" stroke="#a16207" stroke-width="0.8">
+              <rect x="115" y="46" width="52" height="8" rx="3" transform="rotate(-18 115 46)"/>
+              <rect x="148" y="42" width="56" height="8" rx="3" transform="rotate(14 148 42)"/>
+              <rect x="122" y="82" width="58" height="8" rx="3" transform="rotate(8 122 82)"/>
+              <rect x="165" y="92" width="54" height="8" rx="3" transform="rotate(-12 165 92)"/>
+              <rect x="130" y="128" width="60" height="8" rx="3" transform="rotate(-6 130 128)"/>
+              <rect x="172" y="140" width="52" height="8" rx="3" transform="rotate(16 172 140)"/>
+            </g>
+            <circle cx="122" cy="64" r="13" fill="url(#crioG)"/>
+            <circle cx="195" cy="112" r="14" fill="url(#crioG)"/>
+            <circle cx="145" cy="108" r="12" fill="url(#crioG)"/>
+            <rect x="155" y="52" width="38" height="24" rx="11" fill="url(#nugG)" transform="rotate(-8 155 52)"/>
+            <rect x="202" y="54" width="38" height="24" rx="11" fill="url(#nugG)" transform="rotate(18 202 54)"/>
+            <rect x="112" y="102" width="36" height="24" rx="11" fill="url(#nugG)" transform="rotate(-22 112 102)"/>
+            <rect x="210" y="106" width="38" height="25" rx="11" fill="url(#nugG)" transform="rotate(10 210 106)"/>
+            <rect x="124" y="142" width="38" height="24" rx="11" fill="url(#nugG)"/>
+            <rect x="170" y="144" width="38" height="24" rx="11" fill="url(#nugG)" transform="rotate(-6 170 144)"/>
+            <rect x="212" y="142" width="36" height="23" rx="11" fill="url(#nugG)" transform="rotate(14 212 142)"/>
+          </svg>`
+      },
+      {
+        id: 'picada-chorizo',
+        name: 'Picada Chorizo',
+        price: 21000,
+        category: 'Picadas',
+        badge: '⚡ Especialidad',
+        imageFile: 'picada-chorizo.jpg',
+        available: true,
+        ingredients: ['Papa francesa', 'Papa de casco', 'Chorizo', 'Papa criolla'],
+        svgArt: `
+          <svg viewBox="0 0 320 210" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="woodBg" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#44403c"/><stop offset="50%" stop-color="#57534e"/><stop offset="100%" stop-color="#292524"/>
+              </linearGradient>
+              <radialGradient id="chorG" cx="35%" cy="35%" r="70%">
+                <stop offset="0%" stop-color="#dc2626"/><stop offset="65%" stop-color="#991b1b"/><stop offset="100%" stop-color="#450a0a"/>
+              </radialGradient>
+            </defs>
+            <rect width="320" height="210" fill="url(#woodBg)"/>
+            <rect x="52" y="16" width="216" height="178" rx="22" fill="#9ca3af" opacity="0.92"/>
+            <rect x="92" y="24" width="110" height="32" rx="6" fill="#f8fafc"/>
+            <rect x="97" y="28" width="47" height="24" rx="3" fill="#dc2626"/>
+            <rect x="149" y="28" width="48" height="24" rx="3" fill="#e7d5b8"/>
+            <line x1="248" y1="78" x2="246" y2="176" stroke="#e2e8f0" stroke-width="3.5" stroke-linecap="round"/>
+            <rect x="66" y="54" width="170" height="132" rx="16" fill="#261a14" stroke="#3f2c22" stroke-width="3"/>
+            <g fill="#facc15" stroke="#a16207" stroke-width="0.8">
+              <rect x="85" y="72" width="52" height="8" rx="3" transform="rotate(-14 85 72)"/>
+              <rect x="140" y="68" width="54" height="8" rx="3" transform="rotate(10 140 68)"/>
+              <rect x="96" y="114" width="56" height="8" rx="3" transform="rotate(16 96 114)"/>
+              <rect x="148" y="124" width="52" height="8" rx="3" transform="rotate(-12 148 124)"/>
+              <rect x="104" y="158" width="54" height="8" rx="3"/>
+            </g>
+            <ellipse cx="182" cy="84" rx="16" ry="12" fill="#d97706"/>
+            <circle cx="112" cy="134" r="12" fill="#eab308"/>
+            <circle cx="204" cy="158" r="13" fill="#facc15"/>
+            <ellipse cx="95" cy="76" rx="15" ry="13" fill="url(#chorG)"/>
+            <ellipse cx="145" cy="78" rx="15" ry="13" fill="url(#chorG)"/>
+            <ellipse cx="204" cy="94" rx="16" ry="13" fill="url(#chorG)"/>
+            <ellipse cx="142" cy="116" rx="15" ry="13" fill="url(#chorG)"/>
+            <ellipse cx="86" cy="142" rx="16" ry="14" fill="url(#chorG)"/>
+            <ellipse cx="122" cy="148" rx="15" ry="13" fill="url(#chorG)"/>
+            <ellipse cx="174" cy="142" rx="16" ry="13" fill="url(#chorG)"/>
+            <ellipse cx="206" cy="132" rx="16" ry="14" fill="url(#chorG)"/>
+            <ellipse cx="156" cy="166" rx="15" ry="12" fill="url(#chorG)"/>
+          </svg>`
+      },
+      {
+        id: 'empanadas',
+        name: 'Empanadas',
+        price: 3000,
+        category: 'Entradas',
+        badge: '🥟 Crocantes',
+        imageFile: 'empanadas.jpg',
+        available: true,
+        ingredients: ['Crujientes y doradas', 'Ají casero', 'Salsa de la casa'],
+        svgArt: `
+          <svg viewBox="0 0 320 210" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="empG" cx="40%" cy="30%" r="75%">
+                <stop offset="0%" stop-color="#fbbf24"/><stop offset="65%" stop-color="#d97706"/><stop offset="100%" stop-color="#92400e"/>
+              </radialGradient>
+            </defs>
+            <rect width="320" height="210" fill="#18181b"/>
+            <rect x="52" y="14" width="216" height="182" rx="22" fill="#9ca3af"/>
+            <rect x="68" y="24" width="68" height="46" fill="#f8fafc" transform="rotate(-14 102 47)"/>
+            <rect x="184" y="24" width="68" height="46" fill="#f8fafc" transform="rotate(14 218 47)"/>
+            <rect x="68" y="138" width="68" height="46" fill="#f8fafc" transform="rotate(14 102 161)"/>
+            <rect x="184" y="138" width="68" height="46" fill="#f8fafc" transform="rotate(-14 218 161)"/>
+            <path d="M 65 56 Q 104 20 142 56 Q 104 72 65 56 Z" fill="url(#empG)" stroke="#78350f" stroke-width="1.5" transform="rotate(-16 104 50)"/>
+            <path d="M 178 56 Q 216 20 255 56 Q 216 72 178 56 Z" fill="url(#empG)" stroke="#78350f" stroke-width="1.5" transform="rotate(16 216 50)"/>
+            <path d="M 65 156 Q 104 120 142 156 Q 104 172 65 156 Z" fill="url(#empG)" stroke="#78350f" stroke-width="1.5" transform="rotate(24 104 152)"/>
+            <path d="M 178 156 Q 216 120 255 156 Q 216 172 178 156 Z" fill="url(#empG)" stroke="#78350f" stroke-width="1.5" transform="rotate(-24 216 152)"/>
+            <rect x="108" y="82" width="104" height="46" rx="7" fill="#ffffff" stroke="#d1d5db"/>
+            <rect x="114" y="88" width="43" height="34" rx="4" fill="#dc2626"/>
+            <rect x="163" y="88" width="43" height="34" rx="4" fill="#e7d5b8"/>
+            <line x1="132" y1="106" x2="96" y2="132" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="184" y1="104" x2="224" y2="128" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round"/>
+          </svg>`
+      },
+      {
+        id: 'sandwich-sencillo',
+        name: 'Sándwich Sencillo',
+        price: 13000,
+        category: 'Hamburguesas & Sándwich',
+        badge: '🥪 Clásico',
+        imageFile: 'sandwich.jpg',
+        available: true,
+        ingredients: ['Lechuga', 'Tomate', 'Queso', 'Pollo', 'Salsa de la casa'],
+        svgArt: `
+          <svg viewBox="0 0 320 210" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <pattern id="deliCheck1" width="24" height="24" patternUnits="userSpaceOnUse">
+                <rect width="24" height="24" fill="#e7e5e4"/>
+                <rect width="12" height="12" fill="#dc2626" opacity="0.78"/>
+                <rect x="12" y="12" width="12" height="12" fill="#dc2626" opacity="0.78"/>
+              </pattern>
+              <linearGradient id="subBun" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#d97706"/><stop offset="100%" stop-color="#78350f"/>
+              </linearGradient>
+            </defs>
+            <rect width="320" height="210" fill="#27272a"/>
+            <polygon points="15,85 160,35 305,78 312,202 8,202" fill="url(#deliCheck1)"/>
+            <rect x="64" y="132" width="192" height="24" rx="11" fill="url(#subBun)"/>
+            <rect x="68" y="116" width="184" height="20" rx="9" fill="#b91c1c"/>
+            <rect x="74" y="110" width="172" height="8" rx="3" fill="#facc15"/>
+            <rect x="70" y="100" width="180" height="12" rx="6" fill="#4d7c0f"/>
+            <path d="M 66 102 Q 68 64 160 64 Q 252 64 254 102 Z" fill="url(#subBun)"/>
+            <g fill="#fef3c7">
+              <ellipse cx="115" cy="78" rx="3" ry="1.5"/><ellipse cx="145" cy="73" rx="3" ry="1.5"/>
+              <ellipse cx="178" cy="74" rx="3" ry="1.5"/><ellipse cx="206" cy="80" rx="3" ry="1.5"/>
+              <ellipse cx="132" cy="86" rx="3" ry="1.5"/><ellipse cx="164" cy="85" rx="3" ry="1.5"/>
+            </g>
+          </svg>`
+      },
+      {
+        id: 'hamburguesa',
+        name: 'Hamburguesa',
+        price: 18000,
+        category: 'Hamburguesas & Sándwich',
+        badge: '🍔 La Estrella',
+        imageFile: 'hamburguesa.jpg',
+        available: true,
+        ingredients: ['Lechuga', 'Tomate', 'Carne 110 g', 'Cebolla caramelizada', 'Salsa de la casa'],
+        svgArt: `
+          <svg viewBox="0 0 320 210" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <pattern id="deliCheck2" width="24" height="24" patternUnits="userSpaceOnUse">
+                <rect width="24" height="24" fill="#f5f5f4"/>
+                <rect width="12" height="12" fill="#b91c1c" opacity="0.78"/>
+                <rect x="12" y="12" width="12" height="12" fill="#b91c1c" opacity="0.78"/>
+              </pattern>
+              <radialGradient id="briocheTop" cx="40%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#f59e0b"/><stop offset="55%" stop-color="#b45309"/><stop offset="100%" stop-color="#451a03"/>
+              </radialGradient>
+            </defs>
+            <rect width="320" height="210" fill="#57534e"/>
+            <polygon points="10,75 168,30 310,72 315,205 5,205" fill="url(#deliCheck2)"/>
+            <path d="M 76 132 Q 95 148 118 136 Q 140 152 162 138 Q 186 152 208 136 Q 232 148 244 130 L 235 120 L 85 120 Z" fill="#65a30d" stroke="#bef264" stroke-width="1.5"/>
+            <polygon points="95,116 225,116 205,134 115,134" fill="#f59e0b"/>
+            <rect x="92" y="102" width="136" height="18" rx="8" fill="#3b2116"/>
+            <path d="M 100 102 Q 135 112 160 104 Q 188 112 220 100 Z" fill="#fef9c3"/>
+            <polygon points="168,104 214,100 242,144 196,152" fill="#991b1b" stroke="#7f1d1d"/>
+            <path d="M 88 102 C 86 52, 234 52, 232 102 Z" fill="url(#briocheTop)"/>
+            <ellipse cx="142" cy="72" rx="24" ry="7" fill="#fef3c7" opacity="0.32" transform="rotate(-12 142 72)"/>
+          </svg>`
+      }
+    ];
+
+    let MENU_ITEMS = [];
+
+    // Estado global centralizado de la aplicación
+    const state = {
+      selectedCategory: 'all',
+      selectedTable: 'Mesa 1',
+      isTableLockedByQr: false,
+      cart: [],
+      paymentMethod: 'Efectivo',
+      modalProduct: null,
+      modalQty: 1,
+      uploadingProductId: null,
+      activeView: 'menu',
+      kitchenStaff: null,
+      orders: [],
+      myOrderIds: [],
+      showArchivedOrders: false,
+      shiftResetTimestamp: 0,
+      lastKnownPendingCount: 0,
+      qrInstance: null,
+      currentQrUrl: ''
+    };
+
+    function formatCOP(amount) {
+      return '$' + Math.round(Number(amount) || 0).toLocaleString('es-CO');
+    }
+
+    function loadEffectiveMenuItems() {
+      let savedEdits = {};
+      try {
+        savedEdits = JSON.parse(localStorage.getItem(MENU_EDITS_STORAGE_KEY) || '{}');
+      } catch (e) {
+        savedEdits = {};
+      }
+      MENU_ITEMS = DEFAULT_MENU_ITEMS.map(baseItem => {
+        const override = savedEdits[baseItem.id] || {};
+        return {
+          ...baseItem,
+          name: override.name !== undefined ? override.name : baseItem.name,
+          price: override.price !== undefined ? Number(override.price) : baseItem.price,
+          badge: override.badge !== undefined ? override.badge : baseItem.badge,
+          imageFile: override.imageFile !== undefined ? override.imageFile : baseItem.imageFile,
+          available: override.available !== undefined ? Boolean(override.available) : baseItem.available,
+          ingredients: Array.isArray(override.ingredients) ? override.ingredients : [...baseItem.ingredients]
+        };
+      });
+    }
+
+    // =========================================================================
+    // GENERADOR DE IMÁGENES FOTORREALISTAS EN ALTA DEFINICIÓN (HTML5 CANVAS)
+    // =========================================================================
+    const REALISTIC_DISH_RENDERS = {};
+
+    function generateRealisticDishDataUrl(productId) {
+      if (REALISTIC_DISH_RENDERS[productId]) return REALISTIC_DISH_RENDERS[productId];
+      const canvas = document.createElement('canvas');
+      canvas.width = 640;
+      canvas.height = 420;
+      const ctx = canvas.getContext('2d');
+
+      const drawWoodOrDarkTable = (isWood) => {
+        if (isWood) {
+          const g = ctx.createLinearGradient(0, 0, 640, 0);
+          g.addColorStop(0, '#4a433e');
+          g.addColorStop(0.5, '#625952');
+          g.addColorStop(1, '#3b3531');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, 640, 420);
+          ctx.strokeStyle = 'rgba(25,20,18,0.28)';
+          ctx.lineWidth = 2;
+          for (let x = 0; x < 640; x += 14) {
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.bezierCurveTo(x + 6, 140, x - 6, 280, x + 2, 420);
+            ctx.stroke();
+          }
+        } else {
+          const g = ctx.createRadialGradient(280, 190, 30, 320, 210, 420);
+          g.addColorStop(0, '#2c2a29');
+          g.addColorStop(1, '#111010');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, 640, 420);
+        }
+      };
+
+      const drawFrenchFry = (x, y, w, h, angle) => {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        ctx.shadowColor = 'rgba(0,0,0,0.45)';
+        ctx.shadowBlur = 4;
+        ctx.shadowOffsetY = 2;
+        const g = ctx.createLinearGradient(0, 0, w, h);
+        g.addColorStop(0, '#fef08a');
+        g.addColorStop(0.5, '#facc15');
+        g.addColorStop(1, '#ca8a04');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.roundRect(-w / 2, -h / 2, w, h, 4);
+        ctx.fill();
+        ctx.restore();
+      };
+
+      const drawCriolla = (x, y, r) => {
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,0.55)';
+        ctx.shadowBlur = 8;
+        ctx.shadowOffsetY = 4;
+        const g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r);
+        g.addColorStop(0, '#fef08a');
+        g.addColorStop(0.55, '#eab308');
+        g.addColorStop(0.9, '#a16207');
+        g.addColorStop(1, '#713f12');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(113,63,18,0.45)';
+        ctx.beginPath();
+        ctx.arc(x + r * 0.25, y + r * 0.15, 2.5, 0, Math.PI * 2);
+        ctx.arc(x - r * 0.2, y + r * 0.3, 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      };
+
+      const drawNugget = (x, y, w, h, angle) => {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        ctx.shadowColor = 'rgba(0,0,0,0.6)';
+        ctx.shadowBlur = 10;
+        ctx.shadowOffsetY = 5;
+        const g = ctx.createRadialGradient(-w * 0.15, -h * 0.2, 4, 0, 0, w * 0.65);
+        g.addColorStop(0, '#f59e0b');
+        g.addColorStop(0.6, '#b45309');
+        g.addColorStop(1, '#78350f');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.roundRect(-w / 2, -h / 2, w, h, 18);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(254,243,199,0.22)';
+        for (let i = -w * 0.3; i < w * 0.3; i += 9) {
+          ctx.beginPath();
+          ctx.arc(i, (i % 2 === 0 ? -4 : 4), 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      };
+
+      const drawChorizoSlice = (x, y, rx, ry, angle) => {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        ctx.shadowColor = 'rgba(0,0,0,0.65)';
+        ctx.shadowBlur = 8;
+        ctx.shadowOffsetY = 4;
+        const g = ctx.createRadialGradient(-rx * 0.25, -ry * 0.25, 3, 0, 0, rx);
+        g.addColorStop(0, '#dc2626');
+        g.addColorStop(0.65, '#991b1b');
+        g.addColorStop(1, '#450a0a');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(254,202,202,0.25)';
+        ctx.beginPath();
+        ctx.arc(-6, -4, 3, 0, Math.PI * 2);
+        ctx.arc(7, 5, 2.5, 0, Math.PI * 2);
+        ctx.arc(3, -6, 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      };
+
+      const drawSauceDish = (x, y, w, h, vertical) => {
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,0.5)';
+        ctx.shadowBlur = 10;
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, 8);
+        ctx.fill();
+        if (vertical) {
+          const pad = 7;
+          const halfH = (h - pad * 3) / 2;
+          ctx.fillStyle = '#dc2626';
+          ctx.beginPath();
+          ctx.roundRect(x + pad, y + pad, w - pad * 2, halfH, 4);
+          ctx.fill();
+          ctx.fillStyle = '#fef08a';
+          for (let i = 0; i < 16; i++) {
+            ctx.fillRect(x + pad + 6 + (i * 11) % (w - 24), y + pad + 6 + (i * 7) % (halfH - 12), 3, 3);
+          }
+          ctx.fillStyle = '#e7d5b8';
+          ctx.beginPath();
+          ctx.roundRect(x + pad, y + pad * 2 + halfH, w - pad * 2, halfH, 4);
+          ctx.fill();
+        } else {
+          const pad = 7;
+          const halfW = (w - pad * 3) / 2;
+          ctx.fillStyle = '#dc2626';
+          ctx.beginPath();
+          ctx.roundRect(x + pad, y + pad, halfW, h - pad * 2, 4);
+          ctx.fill();
+          ctx.fillStyle = '#e7d5b8';
+          ctx.beginPath();
+          ctx.roundRect(x + pad * 2 + halfW, y + pad, halfW, h - pad * 2, 4);
+          ctx.fill();
+        }
+        ctx.restore();
+      };
+
+      const drawCheckeredPaper = () => {
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(20, 175);
+        ctx.lineTo(310, 75);
+        ctx.lineTo(620, 165);
+        ctx.lineTo(635, 415);
+        ctx.lineTo(5, 415);
+        ctx.closePath();
+        ctx.fillStyle = '#e7e5e4';
+        ctx.fill();
+        ctx.clip();
+        const size = 26;
+        for (let row = 0; row < 18; row++) {
+          for (let col = 0; col < 26; col++) {
+            if ((row + col) % 2 === 0) {
+              ctx.fillStyle = 'rgba(185, 28, 28, 0.78)';
+              ctx.fillRect(col * size, 60 + row * size, size, size);
+            }
+          }
+        }
+        const shade = ctx.createRadialGradient(320, 260, 40, 320, 260, 340);
+        shade.addColorStop(0, 'rgba(0,0,0,0)');
+        shade.addColorStop(1, 'rgba(0,0,0,0.35)');
+        ctx.fillStyle = shade;
+        ctx.fillRect(0, 0, 640, 420);
+        ctx.restore();
+      };
+
+      if (productId === 'picada-nugget') {
+        drawWoodOrDarkTable(false);
+        ctx.fillStyle = '#9ca3af';
+        ctx.beginPath();
+        ctx.roundRect(95, 32, 450, 356, 36);
+        ctx.fill();
+        drawSauceDish(112, 92, 68, 210, true);
+        ctx.fillStyle = '#291d16';
+        ctx.strokeStyle = '#443227';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.roundRect(195, 52, 325, 316, 26);
+        ctx.fill();
+        ctx.stroke();
+
+        const fries = [
+          [260, 110, 95, 14, -0.35], [340, 95, 100, 14, 0.25], [290, 175, 105, 14, 0.15],
+          [380, 195, 95, 14, -0.22], [275, 250, 100, 14, -0.1], [365, 285, 95, 14, 0.3],
+          [320, 140, 90, 14, 0.55], [410, 240, 90, 14, -0.45]
+        ];
+        fries.forEach(f => drawFrenchFry(...f));
+        drawCriolla(245, 125, 24);
+        drawCriolla(395, 225, 26);
+        drawCriolla(310, 220, 22);
+
+        drawNugget(325, 118, 72, 46, -0.15);
+        drawNugget(430, 112, 74, 48, 0.32);
+        drawNugget(265, 185, 70, 46, -0.4);
+        drawNugget(445, 205, 76, 50, 0.18);
+        drawNugget(265, 295, 74, 46, 0.1);
+        drawNugget(355, 305, 76, 48, -0.12);
+        drawNugget(445, 298, 72, 46, 0.28);
+      } else if (productId === 'picada-chorizo') {
+        drawWoodOrDarkTable(true);
+        ctx.fillStyle = '#9ca3af';
+        ctx.beginPath();
+        ctx.roundRect(110, 28, 420, 364, 36);
+        ctx.fill();
+        drawSauceDish(185, 42, 215, 62, false);
+        ctx.fillStyle = '#261a14';
+        ctx.strokeStyle = '#3f2c22';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.roundRect(135, 105, 330, 268, 26);
+        ctx.fill();
+        ctx.stroke();
+
+        const fries = [
+          [210, 155, 95, 14, -0.25], [310, 145, 100, 14, 0.18], [235, 225, 100, 14, 0.3],
+          [340, 240, 95, 14, -0.2], [250, 305, 100, 14, 0.05], [350, 315, 90, 14, -0.35]
+        ];
+        fries.forEach(f => drawFrenchFry(...f));
+        drawCriolla(235, 255, 23);
+        drawCriolla(410, 312, 26);
+
+        drawChorizoSlice(192, 152, 28, 24, 0.2);
+        drawChorizoSlice(295, 156, 27, 23, -0.15);
+        drawChorizoSlice(405, 185, 29, 24, 0.3);
+        drawChorizoSlice(290, 230, 27, 23, 0.1);
+        drawChorizoSlice(178, 282, 30, 26, -0.25);
+        drawChorizoSlice(248, 292, 28, 24, 0.2);
+        drawChorizoSlice(348, 282, 29, 24, -0.1);
+        drawChorizoSlice(412, 262, 30, 25, 0.18);
+        drawChorizoSlice(312, 332, 28, 22, 0.08);
+      } else if (productId === 'empanadas') {
+        drawWoodOrDarkTable(true);
+        ctx.fillStyle = '#9ca3af';
+        ctx.beginPath();
+        ctx.roundRect(110, 26, 420, 368, 36);
+        ctx.fill();
+
+        const drawEmpanada = (cx, cy, rot) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(rot);
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(-75, -45, 150, 90);
+          ctx.shadowColor = 'rgba(0,0,0,0.55)';
+          ctx.shadowBlur = 10;
+          ctx.shadowOffsetY = 5;
+          const g = ctx.createRadialGradient(-15, -18, 8, 0, 0, 88);
+          g.addColorStop(0, '#fcd34d');
+          g.addColorStop(0.55, '#d97706');
+          g.addColorStop(1, '#92400e');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.moveTo(-78, 12);
+          ctx.quadraticCurveTo(0, -56, 78, 12);
+          ctx.quadraticCurveTo(0, 42, -78, 12);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        };
+
+        drawEmpanada(208, 102, -0.32);
+        drawEmpanada(432, 102, 0.32);
+        drawEmpanada(208, 312, 0.42);
+        drawEmpanada(432, 312, -0.42);
+        drawSauceDish(220, 165, 200, 90, false);
+      } else if (productId === 'sandwich-sencillo') {
+        const bg = ctx.createLinearGradient(0, 0, 0, 420);
+        bg.addColorStop(0, '#3f3f46');
+        bg.addColorStop(1, '#18181b');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, 640, 420);
+        drawCheckeredPaper();
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,0.7)';
+        ctx.shadowBlur = 20;
+        ctx.shadowOffsetY = 12;
+        const bunG = ctx.createLinearGradient(0, 145, 0, 315);
+        bunG.addColorStop(0, '#f59e0b');
+        bunG.addColorStop(0.45, '#b45309');
+        bunG.addColorStop(1, '#451a03');
+
+        // Pan inferior
+        ctx.fillStyle = bunG;
+        ctx.beginPath();
+        ctx.roundRect(128, 265, 384, 46, 20);
+        ctx.fill();
+
+        // Carne / Pollo jugoso
+        ctx.fillStyle = '#991b1b';
+        ctx.beginPath();
+        ctx.roundRect(136, 232, 368, 38, 16);
+        ctx.fill();
+
+        // Chimichurri / Vegetales
+        ctx.fillStyle = '#3f6212';
+        ctx.beginPath();
+        ctx.roundRect(142, 212, 356, 24, 10);
+        ctx.fill();
+        ctx.fillStyle = '#dc2626';
+        for (let x = 165; x < 475; x += 28) {
+          ctx.beginPath();
+          ctx.arc(x, 223, 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Pan superior brioche
+        ctx.fillStyle = bunG;
+        ctx.beginPath();
+        ctx.moveTo(132, 214);
+        ctx.quadraticCurveTo(138, 145, 320, 145);
+        ctx.quadraticCurveTo(502, 145, 508, 214);
+        ctx.closePath();
+        ctx.fill();
+
+        // Semillas de ajonjolí
+        ctx.fillStyle = '#fef3c7';
+        const seeds = [[220, 168], [265, 160], [315, 158], [365, 161], [415, 169], [245, 180], [295, 176], [345, 177], [390, 182]];
+        seeds.forEach(([sx, sy]) => {
+          ctx.beginPath();
+          ctx.ellipse(sx, sy, 5, 2.5, 0.2, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.restore();
+      } else {
+        // Hamburguesa fotorrealista
+        const bg = ctx.createLinearGradient(0, 0, 0, 420);
+        bg.addColorStop(0, '#78716c');
+        bg.addColorStop(1, '#292524');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, 640, 420);
+        drawCheckeredPaper();
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,0.72)';
+        ctx.shadowBlur = 22;
+        ctx.shadowOffsetY = 12;
+
+        // Lechuga crespa
+        ctx.fillStyle = '#65a30d';
+        ctx.strokeStyle = '#bef264';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(155, 265);
+        ctx.quadraticCurveTo(195, 295, 240, 272);
+        ctx.quadraticCurveTo(285, 302, 330, 275);
+        ctx.quadraticCurveTo(375, 302, 420, 272);
+        ctx.quadraticCurveTo(465, 295, 488, 262);
+        ctx.lineTo(470, 240);
+        ctx.lineTo(170, 240);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Queso cheddar fundido
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath();
+        ctx.moveTo(190, 234);
+        ctx.lineTo(450, 234);
+        ctx.lineTo(410, 268);
+        ctx.lineTo(230, 268);
+        ctx.closePath();
+        ctx.fill();
+
+        // Carne 110g a la parrilla
+        ctx.fillStyle = '#3b2116';
+        ctx.beginPath();
+        ctx.roundRect(184, 206, 272, 34, 15);
+        ctx.fill();
+
+        // Queso mozzarella derretido
+        ctx.fillStyle = '#fef9c3';
+        ctx.beginPath();
+        ctx.moveTo(200, 206);
+        ctx.quadraticCurveTo(270, 224, 320, 210);
+        ctx.quadraticCurveTo(375, 224, 440, 204);
+        ctx.closePath();
+        ctx.fill();
+
+        // Tira de tocineta brillante
+        const baconG = ctx.createLinearGradient(335, 208, 480, 295);
+        baconG.addColorStop(0, '#991b1b');
+        baconG.addColorStop(0.5, '#b91c1c');
+        baconG.addColorStop(1, '#7f1d1d');
+        ctx.fillStyle = baconG;
+        ctx.beginPath();
+        ctx.moveTo(336, 210);
+        ctx.lineTo(426, 202);
+        ctx.lineTo(482, 288);
+        ctx.lineTo(392, 304);
+        ctx.closePath();
+        ctx.fill();
+
+        // Pan brioche brillante superior
+        const topG = ctx.createRadialGradient(275, 145, 18, 320, 175, 165);
+        topG.addColorStop(0, '#f59e0b');
+        topG.addColorStop(0.55, '#b45309');
+        topG.addColorStop(1, '#451a03');
+        ctx.fillStyle = topG;
+        ctx.beginPath();
+        ctx.moveTo(176, 206);
+        ctx.bezierCurveTo(172, 106, 468, 106, 464, 206);
+        ctx.closePath();
+        ctx.fill();
+
+        // Brillo especular en el pan brioche
+        ctx.fillStyle = 'rgba(254, 243, 199, 0.34)';
+        ctx.save();
+        ctx.translate(282, 145);
+        ctx.rotate(-0.2);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 48, 14, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        ctx.restore();
+      }
+
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+      REALISTIC_DISH_RENDERS[productId] = dataUrl;
+      return dataUrl;
+    }
+
+    // =========================================================================
+    // GESTIÓN DE FOTOS PERSONALIZADAS (SOLO PERSONAL AUTORIZADO DE COCINA)
+    // =========================================================================
+    function getCustomPhotos() {
+      try {
+        return JSON.parse(localStorage.getItem(PHOTOS_STORAGE_KEY) || '{}');
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveCustomPhoto(productId, dataUrl) {
+      if (!state.kitchenStaff) {
+        showToast('🔒 Solo el personal autorizado puede editar las fotos');
+        return;
+      }
+      const photos = getCustomPhotos();
+      photos[productId] = dataUrl;
+      try {
+        localStorage.setItem(PHOTOS_STORAGE_KEY, JSON.stringify(photos));
+        if (typeof window.syncMenuConfigToCloud === 'function') {
+          window.syncMenuConfigToCloud();
+        }
+      } catch (e) {
+        showToast('Imagen muy pesada para guardar en memoria local');
+      }
+    }
+
+    function compressImageFile(file, callback) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 720;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          callback(canvas.toDataURL('image/jpeg', 0.82));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleCardDragOver(event, cardEl) {
+      if (!state.kitchenStaff) return;
+      event.preventDefault();
+      cardEl.classList.add('drag-over');
+    }
+
+    function handleCardDragLeave(cardEl) {
+      if (!state.kitchenStaff) return;
+      cardEl.classList.remove('drag-over');
+    }
+
+    function handleCardDrop(event, cardEl, productId) {
+      if (!state.kitchenStaff) return;
+      event.preventDefault();
+      cardEl.classList.remove('drag-over');
+      const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+      if (!file || !file.type.startsWith('image/')) return;
+      compressImageFile(file, (dataUrl) => {
+        saveCustomPhoto(productId, dataUrl);
+        renderProducts();
+        const item = MENU_ITEMS.find(p => p.id === productId);
+        showToast(`Foto actualizada para ${item ? item.name : 'el plato'}`);
+      });
+    }
+
+    function triggerSinglePhotoUpload(productId) {
+      if (!state.kitchenStaff) {
+        showToast('🔒 Solo personal autorizado puede cambiar fotos');
+        return;
+      }
+      if (!productId) return;
+      state.uploadingProductId = productId;
+      const input = document.getElementById('singlePhotoInput');
+      input.value = '';
+      input.click();
+    }
+
+    function handleSingleFileChange(event) {
+      if (!state.kitchenStaff) return;
+      const file = event.target.files && event.target.files[0];
+      const productId = state.uploadingProductId;
+      if (!file || !productId) return;
+
+      compressImageFile(file, (dataUrl) => {
+        saveCustomPhoto(productId, dataUrl);
+        renderProducts();
+
+        if (state.modalProduct && state.modalProduct.id === productId) {
+          renderModalVisual(state.modalProduct);
+        }
+
+        const bulkModal = document.getElementById('bulkPhotoModal');
+        if (!bulkModal.classList.contains('hidden')) {
+          renderBulkPhotoList();
+        }
+
+        const item = MENU_ITEMS.find(p => p.id === productId);
+        showToast(`📸 Foto actualizada para ${item ? item.name : 'el plato'}`);
+      });
+    }
+
+    function resetSingleProductPhoto(productId) {
+      if (!state.kitchenStaff || !productId) return;
+      const photos = getCustomPhotos();
+      delete photos[productId];
+      localStorage.setItem(PHOTOS_STORAGE_KEY, JSON.stringify(photos));
+      if (typeof window.syncMenuConfigToCloud === 'function') {
+        window.syncMenuConfigToCloud();
+      }
+      renderProducts();
+      if (state.modalProduct && state.modalProduct.id === productId) {
+        renderModalVisual(state.modalProduct);
+      }
+      renderBulkPhotoList();
+      showToast('Se restauró la fotografía base del plato');
+    }
+
+    function resetAllCustomPhotos() {
+      if (!state.kitchenStaff) return;
+      localStorage.removeItem(PHOTOS_STORAGE_KEY);
+      if (typeof window.syncMenuConfigToCloud === 'function') {
+        window.syncMenuConfigToCloud();
+      }
+      renderProducts();
+      renderBulkPhotoList();
+      showToast('Todas las fotografías fueron restauradas');
+    }
+
+    function openBulkPhotoModal() {
+      if (!state.kitchenStaff) {
+        showToast('🔒 Inicia sesión en Cocina para gestionar las fotos');
+        return;
+      }
+      const modal = document.getElementById('bulkPhotoModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      renderBulkPhotoList();
+      lucide.createIcons();
+    }
+
+    function closeBulkPhotoModal() {
+      const modal = document.getElementById('bulkPhotoModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function getBestAvailableDishSrc(item, customPhotos) {
+      if (customPhotos && customPhotos[item.id]) {
+        return customPhotos[item.id];
+      }
+      return generateRealisticDishDataUrl(item.id);
+    }
+
+    function renderBulkPhotoList() {
+      const container = document.getElementById('bulkPhotoList');
+      if (!container) return;
+      const photos = getCustomPhotos();
+      container.innerHTML = MENU_ITEMS.map(item => {
+        const customSrc = photos[item.id];
+        const previewSrc = getBestAvailableDishSrc(item, photos);
+        return `
+          <div class="bg-stone-900/90 border border-stone-800 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-16 h-12 rounded-xl overflow-hidden bg-stone-950 border border-stone-700 shrink-0 flex items-center justify-center">
+                <img src="${previewSrc}" alt="${item.name}" class="w-full h-full object-cover" />
+              </div>
+              <div class="min-w-0">
+                <h4 class="font-rock uppercase text-base text-rock-chalk truncate">${item.name}</h4>
+                <p class="text-[11px] text-stone-400">
+                  ${customSrc ? '✅ Foto personalizada subida' : '📸 Foto base activa'}
+                </p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${customSrc ? `
+                <button type="button" onclick="resetSingleProductPhoto('${item.id}')" class="px-2.5 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-300 text-xs font-semibold">
+                  Quitar
+                </button>
+              ` : ''}
+              <button type="button" onclick="triggerSinglePhotoUpload('${item.id}')" class="px-3 py-1.5 rounded-xl bg-rock-red hover:bg-rock-redBright text-white text-xs font-bold shadow">
+                📷 Subir foto
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // RENDERIZADO DEL CATÁLOGO Y FILTROS
+    // =========================================================================
+    function filterCategory(category) {
+      state.selectedCategory = category;
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        if (btn.dataset.cat === category) {
+          btn.className = 'cat-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-rock tracking-wider uppercase transition-all bg-rock-red text-white shadow-md shadow-red-950/60 border border-red-400/30 shrink-0';
+        } else {
+          btn.className = 'cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-rock tracking-wider uppercase transition-all bg-rock-card text-stone-300 hover:text-white border border-stone-700/80 shrink-0';
+        }
+      });
+      renderProducts();
+    }
+
+    function resetFilters() {
+      document.getElementById('searchInput').value = '';
+      filterCategory('all');
+    }
+
+    function renderProductMediaHtml(item, customPhotos) {
+      const customSrc = customPhotos[item.id];
+      const fallbackSrc = generateRealisticDishDataUrl(item.id);
+      if (customSrc) {
+        return `<img src="${customSrc}" alt="${item.name}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />`;
+      }
+      return `
+        <img
+          src="${item.imageFile}"
+          alt="${item.name}"
+          class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+          onerror="this.onerror=null; this.src='${fallbackSrc}';"
+        />
+      `;
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById('productsGrid');
+      const emptyState = document.getElementById('emptySearchState');
+      const query = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+      const customPhotos = getCustomPhotos();
+      const isAuthorizedStaff = Boolean(state.kitchenStaff);
+
+      const filtered = MENU_ITEMS.filter(item => {
+        const matchesCat = state.selectedCategory === 'all' || item.category === state.selectedCategory;
+        const matchesQuery =
+          !query ||
+          item.name.toLowerCase().includes(query) ||
+          item.ingredients.some(ing => ing.toLowerCase().includes(query));
+        return matchesCat && matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      grid.innerHTML = filtered.map(item => {
+        const isSoldOut = item.available === false;
+        return `
+          <article
+            ${isAuthorizedStaff ? `ondragover="handleCardDragOver(event, this)" ondragleave="handleCardDragLeave(this)" ondrop="handleCardDrop(event, this, '${item.id}')"` : ''}
+            class="chalk-card group bg-rock-card/95 rounded-2xl overflow-hidden flex flex-col justify-between relative ${isSoldOut ? 'opacity-75' : ''}"
+          >
+            <!-- Imagen del Plato -->
+            <div onclick="${isSoldOut ? '' : `openProductModal('${item.id}')`}" class="relative aspect-[16/10] bg-stone-950 overflow-hidden ${isSoldOut ? 'cursor-not-allowed' : 'cursor-pointer'}">
+              ${renderProductMediaHtml(item, customPhotos)}
+
+              <div class="absolute top-3 left-3 flex items-center gap-1.5">
+                <span class="px-2.5 py-1 rounded-lg bg-black/80 backdrop-blur-sm border border-white/15 text-[11px] font-bold text-amber-300 shadow">
+                  ${item.badge}
+                </span>
+                ${isSoldOut ? `
+                  <span class="px-2.5 py-1 rounded-lg bg-red-600 text-white text-[11px] font-extrabold uppercase shadow">
+                    Agotado
+                  </span>
+                ` : ''}
+              </div>
+
+              ${isAuthorizedStaff ? `
+                <button
+                  type="button"
+                  onclick="event.stopPropagation(); triggerSinglePhotoUpload('${item.id}')"
+                  class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-black/85 hover:bg-rock-red text-stone-200 hover:text-white text-[11px] font-semibold border border-white/25 backdrop-blur-sm transition-colors shadow"
+                  title="Cambiar foto (Solo personal autorizado)"
+                >
+                  📷 Cambiar foto
+                </button>
+              ` : ''}
+            </div>
+
+            <!-- Cuerpo de la Tarjeta -->
+            <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-4">
+              <div>
+                <div class="red-brush-title px-3.5 py-1.5 mb-2 flex items-center justify-between gap-2">
+                  <h3 class="font-rock text-xl sm:text-2xl uppercase tracking-wide text-white font-bold leading-tight">
+                    ${item.name}
+                  </h3>
+                  <span class="font-rock text-xl sm:text-2xl font-black text-amber-300 shrink-0 drop-shadow">
+                    ${formatCOP(item.price)}
+                  </span>
+                </div>
+
+                <ul class="flex flex-wrap gap-1.5 mt-3">
+                  ${item.ingredients.map(ing => `
+                    <li class="text-xs text-stone-300 bg-stone-900/90 border border-stone-800 px-2.5 py-1 rounded-lg flex items-center gap-1.5">
+                      <span class="w-1.5 h-1.5 rounded-full bg-rock-redBright"></span>
+                      <span>${ing}</span>
+                    </li>
+                  `).join('')}
+                </ul>
+              </div>
+
+              <!-- Botones de Acción -->
+              <div class="pt-2 flex items-center gap-2">
+                <button
+                  type="button"
+                  ${isSoldOut ? 'disabled' : `onclick="openProductModal('${item.id}')"`}
+                  class="flex-1 py-2.5 px-3 rounded-xl bg-stone-900 hover:bg-stone-800 disabled:opacity-50 text-stone-200 border border-stone-700 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
+                >
+                  <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-amber-400"></i>
+                  <span>Personalizar / Notas</span>
+                </button>
+
+                <button
+                  type="button"
+                  ${isSoldOut ? 'disabled' : `onclick="quickAddProduct('${item.id}')"`}
+                  class="py-2.5 px-4 rounded-xl bg-rock-red hover:bg-rock-redBright disabled:bg-stone-800 disabled:text-stone-500 text-white text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 shadow-md shadow-red-950/60 transition-all active:scale-95"
+                >
+                  <i data-lucide="plus" class="w-4 h-4"></i>
+                  <span>${isSoldOut ? 'Agotado' : 'Agregar'}</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function quickAddProduct(productId) {
+      const product = MENU_ITEMS.find(p => p.id === productId);
+      if (!product || product.available === false) return;
+      addItemToCart(product, 1, '');
+    }
+
+    // =========================================================================
+    // MODAL DE PERSONALIZACIÓN DE PLATO
+    // =========================================================================
+    function openProductModal(productId) {
+      const product = MENU_ITEMS.find(p => p.id === productId);
+      if (!product || product.available === false) return;
+
+      state.modalProduct = product;
+      state.modalQty = 1;
+
+      document.getElementById('modalProductCategory').textContent = product.category;
+      document.getElementById('modalProductTitle').textContent = product.name;
+      document.getElementById('modalProductPrice').textContent = formatCOP(product.price);
+      document.getElementById('modalQtyValue').textContent = '1';
+      document.getElementById('modalSubtotalBtn').textContent = formatCOP(product.price);
+      document.getElementById('modalNotesInput').value = '';
+
+      document.querySelectorAll('.item-pref-chip').forEach(chip => {
+        chip.className = 'item-pref-chip text-xs px-3 py-1.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-stone-200 border border-stone-700 transition-colors';
+      });
+
+      document.getElementById('modalProductIngredients').innerHTML = product.ingredients.map(ing => `
+        <li class="bg-stone-900/90 border border-stone-800 rounded-xl px-3 py-2 text-xs text-stone-200 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-rock-redBright shrink-0"></span>
+          <span>${ing}</span>
+        </li>
+      `).join('');
+
+      renderModalVisual(product);
+
+      const modal = document.getElementById('productModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function renderModalVisual(product) {
+      const customPhotos = getCustomPhotos();
+      const customSrc = customPhotos[product.id];
+      const fallbackSrc = generateRealisticDishDataUrl(product.id);
+      const container = document.getElementById('modalVisualContainer');
+      const staffActions = document.getElementById('modalStaffPhotoActions');
+      const resetBtn = document.getElementById('modalResetPhotoBtn');
+
+      if (customSrc) {
+        container.innerHTML = `<img src="${customSrc}" alt="${product.name}" class="w-full h-full object-cover" />`;
+      } else {
+        container.innerHTML = `
+          <img
+            src="${product.imageFile}"
+            alt="${product.name}"
+            class="w-full h-full object-cover"
+            onerror="this.onerror=null; this.src='${fallbackSrc}';"
+          />
+        `;
+      }
+
+      if (state.kitchenStaff) {
+        staffActions.classList.remove('hidden');
+        staffActions.classList.add('flex');
+        if (customSrc) {
+          resetBtn.classList.remove('hidden');
+        } else {
+          resetBtn.classList.add('hidden');
+        }
+      } else {
+        staffActions.classList.add('hidden');
+        staffActions.classList.remove('flex');
+        resetBtn.classList.add('hidden');
+      }
+    }
+
+    function closeProductModal() {
+      const modal = document.getElementById('productModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      state.modalProduct = null;
+    }
+
+    function changeModalQty(delta) {
+      if (!state.modalProduct) return;
+      state.modalQty = Math.max(1, state.modalQty + delta);
+      document.getElementById('modalQtyValue').textContent = String(state.modalQty);
+      document.getElementById('modalSubtotalBtn').textContent = formatCOP(state.modalProduct.price * state.modalQty);
+    }
+
+    function toggleItemQuickPref(btnEl, prefText) {
+      const input = document.getElementById('modalNotesInput');
+      let parts = input.value.split(',').map(s => s.trim()).filter(Boolean);
+      const idx = parts.findIndex(p => p.toLowerCase() === prefText.toLowerCase());
+
+      if (idx > -1) {
+        parts.splice(idx, 1);
+        btnEl.className = 'item-pref-chip text-xs px-3 py-1.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-stone-200 border border-stone-700 transition-colors';
+      } else {
+        parts.push(prefText);
+        btnEl.className = 'item-pref-chip active text-xs px-3 py-1.5 rounded-xl bg-amber-500/25 text-amber-300 border border-amber-400 font-bold transition-colors';
+      }
+      input.value = parts.join(', ');
+    }
+
+    function confirmAddFromModal() {
+      if (!state.modalProduct) return;
+      const notes = document.getElementById('modalNotesInput').value.trim();
+      addItemToCart(state.modalProduct, state.modalQty, notes);
+      closeProductModal();
+    }
+
+    // =========================================================================
+    // EDITOR VISUAL DE MENÚ Y PRECIOS (SIN TOCAR CÓDIGO)
+    // =========================================================================
+    function openMenuEditorModal() {
+      const modal = document.getElementById('menuEditorModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      renderMenuEditorList();
+      lucide.createIcons();
+    }
+
+    function closeMenuEditorModal() {
+      const modal = document.getElementById('menuEditorModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderMenuEditorList() {
+      const container = document.getElementById('menuEditorList');
+      if (!container) return;
+
+      container.innerHTML = MENU_ITEMS.map(item => `
+        <div class="bg-stone-900/95 border border-stone-800 rounded-2xl p-4 space-y-3" data-edit-id="${item.id}">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-800 pb-2">
+            <span class="font-rock uppercase text-sm text-amber-300 tracking-wider">${item.category}</span>
+            <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-bold">
+              <input type="checkbox" class="edit-available accent-emerald-500 w-4 h-4" ${item.available !== false ? 'checked' : ''} />
+              <span class="text-stone-200">Disponible en carta</span>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-stone-400 mb-1">Nombre del Plato</label>
+              <input type="text" value="${item.name.replace(/"/g, '&quot;')}" class="edit-name w-full bg-stone-950 border border-stone-700 focus:border-amber-400 rounded-xl px-3 py-2 text-xs sm:text-sm text-white font-bold focus:outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-stone-400 mb-1">Precio (COP)</label>
+              <input type="number" step="500" min="0" value="${item.price}" class="edit-price w-full bg-stone-950 border border-stone-700 focus:border-amber-400 rounded-xl px-3 py-2 text-xs sm:text-sm text-amber-300 font-extrabold focus:outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-stone-400 mb-1">Archivo de Foto</label>
+              <input type="text" value="${item.imageFile}" class="edit-imageFile w-full bg-stone-950 border border-stone-700 focus:border-amber-400 rounded-xl px-3 py-2 text-xs text-stone-300 font-mono focus:outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-stone-400 mb-1">Ingredientes (separados por coma)</label>
+            <input type="text" value="${item.ingredients.join(', ').replace(/"/g, '&quot;')}" class="edit-ingredients w-full bg-stone-950 border border-stone-700 focus:border-amber-400 rounded-xl px-3 py-2 text-xs text-stone-200 focus:outline-none" />
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function saveMenuEditsFromModal() {
+      if (!state.kitchenStaff) return;
+      const cards = document.querySelectorAll('#menuEditorList [data-edit-id]');
+      const editsObj = {};
+
+      cards.forEach(card => {
+        const id = card.getAttribute('data-edit-id');
+        const name = card.querySelector('.edit-name').value.trim();
+        const price = Math.max(0, Number(card.querySelector('.edit-price').value) || 0);
+        const imageFile = card.querySelector('.edit-imageFile').value.trim();
+        const available = card.querySelector('.edit-available').checked;
+        const ingredients = card
+          .querySelector('.edit-ingredients')
+          .value.split(',')
+          .map(s => s.trim())
+          .filter(Boolean);
+
+        editsObj[id] = {
+          name: name || id,
+          price,
+          imageFile: imageFile || `${id}.jpg`,
+          available,
+          ingredients
+        };
+      });
+
+      localStorage.setItem(MENU_EDITS_STORAGE_KEY, JSON.stringify(editsObj));
+      if (typeof window.syncMenuConfigToCloud === 'function') {
+        window.syncMenuConfigToCloud();
+      }
+      loadEffectiveMenuItems();
+      renderProducts();
+      closeMenuEditorModal();
+      showToast('💾 Cambios del menú y precios guardados');
+    }
+
+    function resetMenuEditsToDefault() {
+      if (!state.kitchenStaff) return;
+      localStorage.removeItem(MENU_EDITS_STORAGE_KEY);
+      if (typeof window.syncMenuConfigToCloud === 'function') {
+        window.syncMenuConfigToCloud();
+      }
+      loadEffectiveMenuItems();
+      renderProducts();
+      renderMenuEditorList();
+      showToast('Menú restaurado a los valores originales');
+    }
+
+    // =========================================================================
+    // SELECTORES DE MESA Y CÓDIGOS QR POR MESA
+    // =========================================================================
+    function populateTableSelectors() {
+      const options = [];
+      for (let i = 1; i <= 12; i++) {
+        options.push(`Mesa ${i}`);
+      }
+      options.push('Barra', 'Terraza', 'Para llevar / Domicilio');
+
+      const heroSel = document.getElementById('heroTableSelect');
+      const cartSel = document.getElementById('cartTableSelect');
+      const optionsHtml = options.map(opt => `<option value="${opt}" class="bg-stone-900 text-white">${opt}</option>`).join('');
+
+      if (heroSel) heroSel.innerHTML = optionsHtml;
+      if (cartSel) cartSel.innerHTML = optionsHtml;
+
+      const qrSel = document.getElementById('qrTableSelect');
+      if (qrSel) {
+        let qrOpts = '';
+        for (let i = 1; i <= 12; i++) {
+          qrOpts += `<option value="${i}" class="bg-stone-900 text-white">Mesa ${i}</option>`;
+        }
+        qrSel.innerHTML = qrOpts;
+      }
+    }
+
+    function setSelectedTable(tableLabel, lockByQr = false) {
+      state.selectedTable = tableLabel;
+      if (lockByQr) {
+        state.isTableLockedByQr = true;
+      }
+
+      const heroSel = document.getElementById('heroTableSelect');
+      const cartSel = document.getElementById('cartTableSelect');
+
+      [heroSel, cartSel].forEach(sel => {
+        if (!sel) return;
+        const exists = Array.from(sel.options).some(o => o.value === tableLabel);
+        if (!exists) {
+          const newOpt = document.createElement('option');
+          newOpt.value = tableLabel;
+          newOpt.textContent = tableLabel;
+          newOpt.className = 'bg-stone-900 text-white';
+          sel.appendChild(newOpt);
+        }
+        sel.value = tableLabel;
+      });
+
+      const floatingText = document.getElementById('floatingModeText');
+      if (floatingText) floatingText.textContent = `Ubicación: ${tableLabel}`;
+
+      if (state.isTableLockedByQr) {
+        const badge = document.getElementById('qrTableLockBadge');
+        if (badge) {
+          badge.textContent = `📍 ${tableLabel.toUpperCase()}`;
+          badge.classList.remove('hidden');
+        }
+        const heroWrap = document.getElementById('heroTableSelectorWrapper');
+        const heroLock = document.getElementById('heroLockedNotice');
+        const heroLockTxt = document.getElementById('heroLockedText');
+        if (heroWrap) heroWrap.classList.add('hidden');
+        if (heroLock) heroLock.classList.remove('hidden');
+        if (heroLockTxt) heroLockTxt.textContent = `${tableLabel} (Asignada por QR)`;
+
+        const cartSelCont = document.getElementById('cartTableSelectContainer');
+        const cartLockBan = document.getElementById('cartTableLockedBanner');
+        const cartLockTxt = document.getElementById('cartTableLockedText');
+        if (cartSelCont) cartSelCont.classList.add('hidden');
+        if (cartLockBan) cartLockBan.classList.remove('hidden');
+        if (cartLockTxt) cartLockTxt.textContent = `${tableLabel} (Verificada por QR)`;
+      }
+    }
+
+    function openQrModal() {
+      const modal = document.getElementById('qrModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      const selVal = document.getElementById('qrTableSelect').value || '1';
+      generateTableQr(selVal);
+      lucide.createIcons();
+    }
+
+    function closeQrModal() {
+      const modal = document.getElementById('qrModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleQrTableSelectChange(val) {
+      document.getElementById('qrCustomTableInput').value = '';
+      generateTableQr(val);
+    }
+
+    function generateTableQr(rawMesa) {
+      const cleaned = (rawMesa || '').trim() || '1';
+      const displayLabel = /^\d+$/.test(cleaned) ? `MESA ${cleaned}` : cleaned.toUpperCase();
+      document.getElementById('qrCardTableBadge').textContent = displayLabel;
+
+      const baseUrl = window.location.href.split('?')[0].split('#')[0];
+      const targetUrl = `${baseUrl}?mesa=${encodeURIComponent(cleaned)}`;
+      state.currentQrUrl = targetUrl;
+      document.getElementById('qrUrlPreviewText').textContent = targetUrl;
+
+      const box = document.getElementById('qrCodeRenderBox');
+      box.innerHTML = '';
+      if (typeof QRCode !== 'undefined') {
+        state.qrInstance = new QRCode(box, {
+          text: targetUrl,
+          width: 172,
+          height: 172,
+          colorDark: '#000000',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.H
+        });
+      }
+    }
+
+    function downloadQrPng() {
+      const box = document.getElementById('qrCodeRenderBox');
+      const canvas = box.querySelector('canvas');
+      const img = box.querySelector('img');
+      const label = document.getElementById('qrCardTableBadge').textContent.replace(/\s+/g, '_');
+
+      let dataUrl = '';
+      if (canvas) {
+        dataUrl = canvas.toDataURL('image/png');
+      } else if (img && img.src) {
+        dataUrl = img.src;
+      }
+
+      if (!dataUrl) {
+        showToast('No se pudo exportar el código QR');
+        return;
+      }
+
+      const link = document.createElement('a');
+      link.href = dataUrl;
+      link.download = `QR_CLASSIC_ROCK_${label}.png`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast(`📲 QR descargado para ${label}`);
+    }
+
+    function copyQrUrl() {
+      if (!state.currentQrUrl) return;
+      const tempInput = document.createElement('input');
+      tempInput.value = state.currentQrUrl;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      showToast('🔗 Enlace de la mesa copiado');
+    }
+
+    // =========================================================================
+    // CARRITO DE PEDIDOS Y NOTAS GENERALES PARA COCINA
+    // =========================================================================
+    function addItemToCart(product, qty, notes) {
+      const cleanNotes = (notes || '').trim();
+      const existingIdx = state.cart.findIndex(
+        item => item.productId === product.id && (item.notes || '') === cleanNotes
+      );
+
+      if (existingIdx > -1) {
+        state.cart[existingIdx].qty += qty;
+      } else {
+        state.cart.push({
+          uid: 'ci-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          productId: product.id,
+          name: product.name,
+          price: product.price,
+          qty: qty,
+          notes: cleanNotes
+        });
+      }
+
+      updateCartUI();
+      showToast(`🔥 ${qty}x ${product.name} agregado al pedido`);
+    }
+
+    function updateCartItemQty(uid, delta) {
+      const idx = state.cart.findIndex(i => i.uid === uid);
+      if (idx === -1) return;
+      state.cart[idx].qty += delta;
+      if (state.cart[idx].qty <= 0) {
+        state.cart.splice(idx, 1);
+      }
+      updateCartUI();
+    }
+
+    function toggleGeneralNoteChip(btnEl, noteText) {
+      const textarea = document.getElementById('generalKitchenNotesInput');
+      let parts = textarea.value.split(',').map(s => s.trim()).filter(Boolean);
+      const idx = parts.findIndex(p => p.toLowerCase() === noteText.toLowerCase());
+
+      if (idx > -1) {
+        parts.splice(idx, 1);
+        btnEl.className = 'gen-note-chip text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-stone-900 hover:bg-stone-800 text-stone-200 border border-stone-700 transition-colors';
+      } else {
+        parts.push(noteText);
+        btnEl.className = 'gen-note-chip active text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-500/25 text-amber-300 border border-amber-400 transition-colors';
+      }
+      textarea.value = parts.join(', ');
+    }
+
+    function selectPaymentMethod(method) {
+      state.paymentMethod = method;
+      document.querySelectorAll('.pay-method-btn').forEach(btn => {
+        if (btn.dataset.pay === method) {
+          btn.className = 'pay-method-btn active py-2.5 px-2 rounded-xl border border-rock-red bg-rock-red/20 text-white text-xs font-bold flex flex-col items-center gap-1 transition-all';
+        } else {
+          btn.className = 'pay-method-btn py-2.5 px-2 rounded-xl border border-stone-700 bg-stone-900 text-stone-300 hover:text-white text-xs font-bold flex flex-col items-center gap-1 transition-all';
+        }
+      });
+    }
+
+    function toggleCart(open) {
+      const drawer = document.getElementById('cartDrawer');
+      if (open) {
+        drawer.classList.remove('hidden');
+        drawer.classList.add('flex');
+        updateCartUI();
+      } else {
+        drawer.classList.add('hidden');
+        drawer.classList.remove('flex');
+      }
+    }
+
+    function updateCartUI() {
+      const totalItems = state.cart.reduce((sum, item) => sum + item.qty, 0);
+      const subtotal = state.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+
+      const topCount = document.getElementById('topCartCount');
+      const topTotal = document.getElementById('topCartTotal');
+      const floatCount = document.getElementById('floatingCartCount');
+      const floatTotal = document.getElementById('floatingCartTotal');
+      const floatBar = document.getElementById('floatingCartBar');
+
+      if (topCount) topCount.textContent = String(totalItems);
+      if (topTotal) topTotal.textContent = formatCOP(subtotal);
+      if (floatCount) floatCount.textContent = String(totalItems);
+      if (floatTotal) floatTotal.textContent = formatCOP(subtotal);
+
+      if (floatBar) {
+        if (totalItems > 0 && state.activeView === 'menu') {
+          floatBar.classList.remove('translate-y-full');
+        } else {
+          floatBar.classList.add('translate-y-full');
+        }
+      }
+
+      const itemsContainer = document.getElementById('cartItemsContainer');
+      const checkoutSection = document.getElementById('checkoutFormSection');
+      const footerSection = document.getElementById('cartFooterSection');
+
+      if (!itemsContainer) return;
+
+      if (state.cart.length === 0) {
+        itemsContainer.innerHTML = `
+          <div class="text-center py-10 space-y-3 bg-stone-900/50 rounded-2xl border border-stone-800 p-5">
+            <div class="w-14 h-14 rounded-2xl bg-stone-800 mx-auto flex items-center justify-center text-stone-400">
+              <i data-lucide="utensils" class="w-7 h-7"></i>
+            </div>
+            <p class="font-rock text-lg uppercase text-stone-300">Tu comanda está vacía</p>
+            <p class="text-xs text-stone-500">Agrega picadas, hamburguesas, sándwiches o empanadas del menú.</p>
+          </div>
+        `;
+        if (checkoutSection) checkoutSection.classList.add('hidden');
+        if (footerSection) footerSection.classList.add('hidden');
+      } else {
+        itemsContainer.innerHTML = state.cart.map(item => `
+          <div class="bg-stone-900/90 border border-stone-800 rounded-2xl p-3.5 flex items-start justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <h4 class="font-rock text-base uppercase text-rock-chalk leading-tight">${item.name}</h4>
+              <p class="text-xs font-bold text-rock-redBright mt-0.5">${formatCOP(item.price)} c/u</p>
+              ${item.notes ? `
+                <p class="mt-1.5 text-[11px] text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg px-2 py-1">
+                  📝 ${item.notes}
+                </p>
+              ` : ''}
+            </div>
+
+            <div class="flex flex-col items-end gap-2 shrink-0">
+              <span class="font-extrabold text-sm text-white">${formatCOP(item.price * item.qty)}</span>
+              <div class="flex items-center bg-stone-950 border border-stone-700 rounded-xl p-0.5">
+                <button type="button" onclick="updateCartItemQty('${item.uid}', -1)" class="w-7 h-7 rounded-lg hover:bg-stone-800 text-stone-300 font-bold">−</button>
+                <span class="w-7 text-center text-xs font-extrabold text-white">${item.qty}</span>
+                <button type="button" onclick="updateCartItemQty('${item.uid}', 1)" class="w-7 h-7 rounded-lg hover:bg-stone-800 text-stone-300 font-bold">+</button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+
+        if (checkoutSection) checkoutSection.classList.remove('hidden');
+        if (footerSection) footerSection.classList.remove('hidden');
+
+        document.getElementById('cartSubtotalText').textContent = formatCOP(subtotal);
+        document.getElementById('cartGrandTotalText').textContent = formatCOP(subtotal);
+      }
+
+      lucide.createIcons();
+    }
+
+    async function submitOrder() {
+      if (state.cart.length === 0) return;
+
+      const btn = document.getElementById('btnSubmitOrder');
+      btn.disabled = true;
+      btn.classList.add('opacity-70');
+
+      try {
+        const customerName = (document.getElementById('customerNameInput').value || '').trim() || 'Cliente';
+        const generalNotes = (document.getElementById('generalKitchenNotesInput').value || '').trim();
+        const subtotal = state.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+        const orderNumber = 'CR-' + String(Math.floor(100 + Math.random() * 900));
+
+        const payload = {
+          orderNumber,
+          table: state.selectedTable,
+          customerName,
+          items: state.cart.map(i => ({
+            productId: i.productId,
+            name: i.name,
+            price: i.price,
+            qty: i.qty,
+            notes: i.notes || ''
+          })),
+          generalNotes,
+          paymentMethod: state.paymentMethod,
+          total: subtotal,
+          status: 'pending',
+          archived: false,
+          createdAt: Date.now(),
+          updatedAt: Date.now()
+        };
+
+        const savedId = await window.persistNewOrder(payload);
+        rememberMyOrderId(savedId);
+
+        state.cart = [];
+        document.getElementById('generalKitchenNotesInput').value = '';
+        document.querySelectorAll('.gen-note-chip').forEach(chip => {
+          chip.className = 'gen-note-chip text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-stone-900 hover:bg-stone-800 text-stone-200 border border-stone-700 transition-colors';
+        });
+
+        updateCartUI();
+        toggleCart(false);
+        switchMainView('my-orders');
+        showToast(`🔥 Pedido ${orderNumber} enviado a la cocina (${state.selectedTable})`);
+      } catch (err) {
+        console.error('Error al enviar pedido:', err);
+        showToast('Error al enviar el pedido. Intenta de nuevo.');
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('opacity-70');
+      }
+    }
+
+    function shareCartViaWhatsApp() {
+      if (state.cart.length === 0) return;
+      const subtotal = state.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+      const generalNotes = (document.getElementById('generalKitchenNotesInput').value || '').trim();
+      const lines = [
+        `*PEDIDO CLASSIC ROCK* 🎸`,
+        `📍 *Ubicación:* ${state.selectedTable}`,
+        `💳 *Pago:* ${state.paymentMethod}`,
+        `------------------------`,
+        ...state.cart.map(i => `• ${i.qty}x ${i.name} (${formatCOP(i.price * i.qty)})${i.notes ? ` _[${i.notes}]_` : ''}`),
+        `------------------------`
+      ];
+      if (generalNotes) {
+        lines.push(`📝 *Notas:* ${generalNotes}`);
+      }
+      lines.push(`💰 *TOTAL:* ${formatCOP(subtotal)}`);
+      const url = `https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`;
+      window.open(url, '_blank', 'noopener');
+    }
+
+    // =========================================================================
+    // SINCRONIZACIÓN LOCAL, SEGUIMIENTO DE CLIENTE Y ACCESO A COCINA
+    // =========================================================================
+    function getLocalOrders() {
+      try {
+        return JSON.parse(localStorage.getItem(LOCAL_ORDERS_KEY) || '[]');
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function loadLocalOrders(fromStorageEvent = false) {
+      loadShiftResetTimestamp();
+      const list = getLocalOrders();
+      handleIncomingOrdersList(list, fromStorageEvent);
+    }
+
+    function loadShiftResetTimestamp() {
+      state.shiftResetTimestamp = Number(localStorage.getItem(SHIFT_RESET_KEY) || '0');
+    }
+
+    function rememberMyOrderId(orderId) {
+      if (!orderId) return;
+      if (!state.myOrderIds.includes(orderId)) {
+        state.myOrderIds.push(orderId);
+        try {
+          localStorage.setItem(MY_ORDER_IDS_KEY, JSON.stringify(state.myOrderIds));
+        } catch (e) {}
+      }
+    }
+
+    function loadMyOrderIds() {
+      try {
+        state.myOrderIds = JSON.parse(localStorage.getItem(MY_ORDER_IDS_KEY) || '[]');
+      } catch (e) {
+        state.myOrderIds = [];
+      }
+    }
+
+    function handleIncomingOrdersList(ordersList, allowBell = true) {
+      const pendingCount = ordersList.filter(o => !o.archived && o.status === 'pending').length;
+      const activeCount = ordersList.filter(o => !o.archived && o.status !== 'ready').length;
+
+      if (allowBell && state.kitchenStaff && pendingCount > state.lastKnownPendingCount) {
+        playKitchenBell();
+        showToast('🔔 ¡Nueva comanda recibida en cocina!');
+      }
+      state.lastKnownPendingCount = pendingCount;
+      state.orders = ordersList;
+
+      const kitchenBadge = document.getElementById('kitchenActiveBadge');
+      if (kitchenBadge) kitchenBadge.textContent = String(activeCount);
+
+      const myOrders = ordersList.filter(o => state.myOrderIds.includes(o.id));
+      const myBadge = document.getElementById('myOrdersBadge');
+      if (myBadge) {
+        if (myOrders.length > 0) {
+          myBadge.textContent = String(myOrders.length);
+          myBadge.classList.remove('hidden');
+        } else {
+          myBadge.classList.add('hidden');
+        }
+      }
+
+      if (state.activeView === 'my-orders') {
+        renderMyOrders();
+      }
+      if (state.activeView === 'kitchen' && state.kitchenStaff) {
+        renderKitchenOrders();
+      }
+    }
+
+    function renderMyOrders() {
+      const container = document.getElementById('myOrdersListContainer');
+      if (!container) return;
+
+      const myOrders = state.orders
+        .filter(o => state.myOrderIds.includes(o.id))
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      if (myOrders.length === 0) {
+        container.innerHTML = `
+          <div class="bg-rock-card/80 border border-stone-800 rounded-2xl p-8 text-center space-y-3">
+            <div class="text-4xl">🎸</div>
+            <h3 class="font-rock text-xl uppercase text-rock-chalk">Aún no tienes órdenes activas</h3>
+            <p class="text-xs text-stone-400">Explora nuestro menú y envía tu pedido directo a la cocina.</p>
+            <button onclick="switchMainView('menu')" class="px-5 py-2.5 bg-rock-red hover:bg-rock-redBright text-white text-xs font-bold rounded-xl shadow">
+              Ir al Menú
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = myOrders.map(order => {
+        const statusMap = {
+          pending: { label: '⏳ Recibido en Cocina', color: 'text-amber-300 bg-amber-500/15 border-amber-500/40', step: 1 },
+          preparing: { label: '🔥 Preparando tu pedido', color: 'text-rock-redBright bg-rock-red/20 border-rock-red/50', step: 2 },
+          ready: { label: '✅ ¡Listo para entregar!', color: 'text-emerald-300 bg-emerald-500/20 border-emerald-500/50', step: 3 }
+        };
+        const st = statusMap[order.status] || statusMap.pending;
+        const timeStr = new Date(order.createdAt || Date.now()).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
+
+        return `
+          <div class="chalk-card bg-rock-card/95 rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-800 pb-3">
+              <div>
+                <span class="font-rock text-xl uppercase text-white">${order.orderNumber || 'Orden'} • ${order.table}</span>
+                <p class="text-xs text-stone-400">Enviado a las ${timeStr} • Pago: ${order.paymentMethod}</p>
+              </div>
+              <span class="px-3 py-1 rounded-xl border text-xs font-extrabold ${st.color}">
+                ${st.label}
+              </span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-center text-[11px] font-bold">
+              <div class="py-1.5 rounded-lg ${st.step >= 1 ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-stone-900 text-stone-500'}">1. Recibido</div>
+              <div class="py-1.5 rounded-lg ${st.step >= 2 ? 'bg-rock-red/25 text-rock-redBright border border-rock-red/50' : 'bg-stone-900 text-stone-500'}">2. En Parrilla</div>
+              <div class="py-1.5 rounded-lg ${st.step >= 3 ? 'bg-emerald-500/25 text-emerald-300 border border-emerald-500/50' : 'bg-stone-900 text-stone-500'}">3. Listo</div>
+            </div>
+
+            <ul class="space-y-2">
+              ${(order.items || []).map(it => `
+                <li class="flex justify-between items-start text-xs sm:text-sm bg-stone-900/80 p-2.5 rounded-xl border border-stone-800">
+                  <div>
+                    <span class="font-bold text-rock-chalk">${it.qty}x ${it.name}</span>
+                    ${it.notes ? `<span class="block text-[11px] text-amber-300 mt-0.5">📝 ${it.notes}</span>` : ''}
+                  </div>
+                  <span class="font-bold text-stone-300">${formatCOP(it.price * it.qty)}</span>
+                </li>
+              `).join('')}
+            </ul>
+
+            ${order.generalNotes ? `
+              <div class="text-xs bg-amber-500/10 border border-amber-500/30 text-amber-200 rounded-xl p-2.5">
+                <strong>Nota general:</strong> ${order.generalNotes}
+              </div>
+            ` : ''}
+
+            <div class="flex justify-between items-center pt-2 border-t border-stone-800">
+              <span class="text-xs font-bold uppercase text-stone-400">Total Orden</span>
+              <span class="font-rock text-xl text-rock-redBright font-bold">${formatCOP(order.total)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openKitchenView() {
+      switchMainView('kitchen');
+    }
+
+    function updateKitchenAuthUI() {
+      const loginBox = document.getElementById('kitchenLoginBox');
+      const dashboard = document.getElementById('kitchenDashboard');
+      const errEl = document.getElementById('kitchenLoginError');
+      if (errEl) errEl.classList.add('hidden');
+
+      if (state.kitchenStaff) {
+        loginBox.classList.add('hidden');
+        dashboard.classList.remove('hidden');
+        document.getElementById('kitchenStaffName').textContent = state.kitchenStaff;
+        renderKitchenOrders();
+      } else {
+        loginBox.classList.remove('hidden');
+        dashboard.classList.add('hidden');
+        const passInput = document.getElementById('kitchenPasswordInput');
+        if (passInput) passInput.value = '';
+      }
+    }
+
+    function handleKitchenLogin(event) {
+      event.preventDefault();
+      const rawInput = document.getElementById('kitchenPasswordInput').value.trim();
+      const normalized = rawInput.toLowerCase();
+
+      if (AUTHORIZED_KITCHEN_NAMES.includes(normalized)) {
+        const formattedName = rawInput.charAt(0).toUpperCase() + rawInput.slice(1).toLowerCase();
+        state.kitchenStaff = formattedName;
+        sessionStorage.setItem(KITCHEN_STAFF_KEY, formattedName);
+        updateKitchenAuthUI();
+        renderProducts();
+        playKitchenBell();
+        showToast(`👨‍🍳 Bienvenido a Cocina, ${formattedName}`);
+      } else {
+        document.getElementById('kitchenLoginError').classList.remove('hidden');
+      }
+    }
+
+    function logoutKitchen() {
+      state.kitchenStaff = null;
+      sessionStorage.removeItem(KITCHEN_STAFF_KEY);
+      updateKitchenAuthUI();
+      renderProducts();
+      showToast('Turno de cocina cerrado');
+    }
+
+    function playKitchenBell() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1320, ctx.currentTime + 0.14);
+        gain.gain.setValueAtTime(0.25, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.55);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.56);
+      } catch (e) {
+        // Ignorar si el navegador bloquea autoplay de audio antes de interacción
+      }
+    }
+
+    function toggleArchivedOrders() {
+      state.showArchivedOrders = !state.showArchivedOrders;
+      const btn = document.getElementById('btnToggleArchived');
+      btn.textContent = state.showArchivedOrders ? '📋 Ver activas' : '📦 Ver archivados';
+      renderKitchenOrders();
+    }
+
+    function openResetShiftModal() {
+      const modal = document.getElementById('resetShiftModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeResetShiftModal() {
+      const modal = document.getElementById('resetShiftModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmResetShift() {
+      const now = Date.now();
+      state.shiftResetTimestamp = now;
+      localStorage.setItem(SHIFT_RESET_KEY, String(now));
+      closeResetShiftModal();
+      renderKitchenOrders();
+      showToast('🔄 Arqueo de caja reiniciado a $0 para el nuevo turno');
+    }
+
+    function renderKitchenOrders() {
+      // 1. Calcular Arqueo de Caja del Turno Actual (órdenes marcadas como 'ready' después del último reinicio)
+      const shiftReadyOrders = state.orders.filter(o => {
+        if (o.status !== 'ready') return false;
+        const orderTime = o.readyAt || o.updatedAt || o.createdAt || 0;
+        return orderTime >= state.shiftResetTimestamp;
+      });
+
+      let cashTotal = 0, cashCount = 0;
+      let nequiTotal = 0, nequiCount = 0;
+      let cardTotal = 0, cardCount = 0;
+
+      shiftReadyOrders.forEach(o => {
+        const amt = Number(o.total) || 0;
+        const pm = (o.paymentMethod || '').toLowerCase();
+        if (pm.includes('nequi') || pm.includes('transf')) {
+          nequiTotal += amt;
+          nequiCount++;
+        } else if (pm.includes('datáfono') || pm.includes('datafono') || pm.includes('tarjeta')) {
+          cardTotal += amt;
+          cardCount++;
+        } else {
+          cashTotal += amt;
+          cashCount++;
+        }
+      });
+
+      const grandTotal = cashTotal + nequiTotal + cardTotal;
+
+      document.getElementById('cashTotalAmount').textContent = formatCOP(cashTotal);
+      document.getElementById('cashCountBadge').textContent = `${cashCount} ${cashCount === 1 ? 'orden' : 'órdenes'}`;
+
+      document.getElementById('nequiTotalAmount').textContent = formatCOP(nequiTotal);
+      document.getElementById('nequiCountBadge').textContent = `${nequiCount} ${nequiCount === 1 ? 'orden' : 'órdenes'}`;
+
+      document.getElementById('cardTotalAmount').textContent = formatCOP(cardTotal);
+      document.getElementById('cardCountBadge').textContent = `${cardCount} ${cardCount === 1 ? 'orden' : 'órdenes'}`;
+
+      document.getElementById('shiftGrandTotalAmount').textContent = formatCOP(grandTotal);
+      document.getElementById('shiftTotalCountBadge').textContent = `${shiftReadyOrders.length} ${shiftReadyOrders.length === 1 ? 'lista' : 'listas'}`;
+
+      // 2. Contadores de estado de comandas no archivadas
+      const visibleBase = state.orders.filter(o => !o.archived);
+      document.getElementById('kdsCountPending').textContent = visibleBase.filter(o => o.status === 'pending').length;
+      document.getElementById('kdsCountPreparing').textContent = visibleBase.filter(o => o.status === 'preparing').length;
+      document.getElementById('kdsCountReady').textContent = visibleBase.filter(o => o.status === 'ready').length;
+
+      // 3. Renderizar tarjetas KDS
+      const listToShow = state.showArchivedOrders
+        ? state.orders.filter(o => o.archived).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+        : visibleBase.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+
+      const grid = document.getElementById('kitchenOrdersGrid');
+      if (listToShow.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-stone-900/70 border border-stone-800 rounded-2xl p-10 text-center space-y-2">
+            <p class="font-rock text-2xl uppercase text-stone-300">
+              ${state.showArchivedOrders ? 'No hay comandas archivadas' : 'Sin comandas pendientes en este momento'}
+            </p>
+            <p class="text-xs text-stone-500">
+              Cuando un cliente escanee el QR de su mesa y envíe un pedido, aparecerá aquí automáticamente.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = listToShow.map(order => {
+        const timeStr = new Date(order.createdAt || Date.now()).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
+        const isPending = order.status === 'pending';
+        const isPreparing = order.status === 'preparing';
+        const isReady = order.status === 'ready';
+
+        const borderClass = isPending
+          ? 'border-amber-500/70'
+          : isPreparing
+          ? 'border-rock-red'
+          : 'border-emerald-500/60';
+
+        const headerBg = isPending
+          ? 'bg-amber-500/15'
+          : isPreparing
+          ? 'bg-rock-red/20'
+          : 'bg-emerald-500/15';
+
+        return `
+          <div class="bg-rock-card border-2 ${borderClass} rounded-2xl overflow-hidden shadow-xl flex flex-col justify-between">
+            <div>
+              <div class="${headerBg} px-4 py-3 border-b border-stone-800 flex items-center justify-between gap-2">
+                <div>
+                  <span class="font-rock text-2xl uppercase text-white leading-none block">${order.table}</span>
+                  <span class="text-[11px] text-stone-300 font-semibold">${order.orderNumber || ''} • ${order.customerName || 'Cliente'} • ${timeStr}</span>
+                </div>
+                <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-black/60 text-amber-300 border border-white/15">
+                  ${order.paymentMethod}
+                </span>
+              </div>
+
+              <div class="p-4 space-y-3">
+                <ul class="space-y-2">
+                  ${(order.items || []).map(it => `
+                    <li class="bg-stone-900/90 border border-stone-800 rounded-xl p-2.5">
+                      <div class="flex justify-between items-center">
+                        <span class="font-rock text-lg text-rock-chalk uppercase">
+                          <strong class="text-rock-redBright">${it.qty}x</strong> ${it.name}
+                        </span>
+                        <span class="text-xs font-bold text-stone-400">${formatCOP(it.price * it.qty)}</span>
+                      </div>
+                      ${it.notes ? `
+                        <div class="mt-1.5 text-xs font-bold text-amber-300 bg-amber-500/15 border border-amber-500/40 rounded-lg px-2.5 py-1">
+                          ⚠️ ${it.notes}
+                        </div>
+                      ` : ''}
+                    </li>
+                  `).join('')}
+                </ul>
+
+                ${order.generalNotes ? `
+                  <div class="bg-red-950/60 border border-rock-red/60 rounded-xl p-3 text-xs text-red-200">
+                    <strong class="uppercase text-rock-redBright block mb-0.5">📝 Nota General del Cliente:</strong>
+                    ${order.generalNotes}
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+
+            <div class="p-3.5 bg-stone-950 border-t border-stone-800 space-y-2.5">
+              <div class="flex justify-between items-center text-sm">
+                <span class="text-stone-400 font-bold uppercase text-xs">Total Pedido</span>
+                <span class="font-rock text-xl text-white font-bold">${formatCOP(order.total)}</span>
+              </div>
+
+              ${!order.archived ? `
+                <div class="grid grid-cols-2 gap-2">
+                  ${!isReady ? `
+                    <button
+                      type="button"
+                      onclick="changeKitchenOrderStatus('${order.id}', 'preparing')"
+                      class="py-2 px-3 rounded-xl text-xs font-bold transition-all ${isPreparing ? 'bg-rock-red text-white shadow' : 'bg-stone-800 hover:bg-stone-700 text-stone-200'}"
+                    >
+                      🔥 Preparando
+                    </button>
+                    <button
+                      type="button"
+                      onclick="changeKitchenOrderStatus('${order.id}', 'ready')"
+                      class="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow transition-all"
+                    >
+                      ✅ Marcar Listo
+                    </button>
+                  ` : `
+                    <button
+                      type="button"
+                      onclick="archiveKitchenOrder('${order.id}')"
+                      class="col-span-2 py-2 px-3 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-bold border border-stone-700"
+                    >
+                      📦 Archivar comanda (mantiene suma en caja)
+                    </button>
+                  `}
+                </div>
+              ` : `
+                <div class="text-center text-[11px] text-stone-500 font-semibold py-1">
+                  Comanda archivada • Contabilizada en turno
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function changeKitchenOrderStatus(orderId, newStatus) {
+      const extra = newStatus === 'ready' ? { readyAt: Date.now() } : {};
+      await window.updateOrderStatusBackend(orderId, newStatus, extra);
+      if (newStatus === 'ready') {
+        showToast('✅ Pedido marcado LISTO y sumado al arqueo de caja');
+      } else {
+        showToast('🔥 Estado actualizado a En Preparación');
+      }
+    }
+
+    async function archiveKitchenOrder(orderId) {
+      await window.updateOrderStatusBackend(orderId, 'ready', { archived: true });
+      showToast('📦 Comanda archivada');
+    }
+
+    // =========================================================================
+    // NAVEGACIÓN DE VISTAS Y NOTIFICACIONES TOAST
+    // =========================================================================
+    function switchMainView(viewName) {
+      state.activeView = viewName;
+      document.getElementById('viewMenu').classList.add('hidden');
+      document.getElementById('viewMyOrders').classList.add('hidden');
+      document.getElementById('viewKitchen').classList.add('hidden');
+
+      const navMenuBtn = document.getElementById('navMenuBtn');
+      const navMyOrdersBtn = document.getElementById('navMyOrdersBtn');
+      navMenuBtn.className = 'px-2.5 sm:px-3 py-1 rounded-lg text-xs font-semibold transition-all text-stone-400 hover:text-white';
+      navMyOrdersBtn.className = 'px-2.5 sm:px-3 py-1 rounded-lg text-xs font-semibold transition-all text-stone-400 hover:text-white flex items-center gap-1';
+
+      if (viewName === 'menu') {
+        document.getElementById('viewMenu').classList.remove('hidden');
+        navMenuBtn.className = 'px-2.5 sm:px-3 py-1 rounded-lg text-xs font-semibold transition-all bg-rock-red text-white shadow';
+      } else if (viewName === 'my-orders') {
+        document.getElementById('viewMyOrders').classList.remove('hidden');
+        navMyOrdersBtn.className = 'px-2.5 sm:px-3 py-1 rounded-lg text-xs font-semibold transition-all bg-rock-red text-white shadow flex items-center gap-1';
+        renderMyOrders();
+      } else if (viewName === 'kitchen') {
+        document.getElementById('viewKitchen').classList.remove('hidden');
+        updateKitchenAuthUI();
+      }
+
+      updateCartUI();
+      lucide.createIcons();
+    }
+
+    let toastTimeout;
+    function showToast(message) {
+      const toast = document.getElementById('toastNotification');
+      document.getElementById('toastMessage').textContent = message;
+      toast.classList.remove('translate-x-[135%]');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('translate-x-[135%]');
+      }, 3200);
+    }
+
+    // =========================================================================
+    // INICIALIZACIÓN AL CARGAR LA PÁGINA
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadEffectiveMenuItems();
+      populateTableSelectors();
+      loadMyOrderIds();
+      loadShiftResetTimestamp();
+
+      const savedStaff = sessionStorage.getItem(KITCHEN_STAFF_KEY);
+      if (savedStaff && AUTHORIZED_KITCHEN_NAMES.includes(savedStaff.toLowerCase())) {
+        state.kitchenStaff = savedStaff;
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const mesaParam = params.get('mesa') || params.get('m');
+      if (mesaParam) {
+        const cleaned = mesaParam.trim();
+        const label = /^\d+$/.test(cleaned) ? `Mesa ${cleaned}` : cleaned;
+        setSelectedTable(label, true);
+      } else {
+        setSelectedTable('Mesa 1', false);
+      }
+
+      renderProducts();
+      updateCartUI();
+      lucide.createIcons();
+
+      if (typeof window.__bootFirebase === 'function') {
+        window.__bootFirebase();
+      }
+    });
+  </script>
+</body>
+</html>
