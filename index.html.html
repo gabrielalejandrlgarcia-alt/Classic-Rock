@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CLASSIC ROCK | Menú Digital & Cocina</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            rock: ['"Cinzel Decorative"', 'serif'],
+            display: ['Oswald', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            chalkboard: '#0d0d0f',
+            surface: '#16161a',
+            card: '#1d1d22',
+            rockred: '#dc2626',
+            rockamber: '#f59e0b',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0d0d0f;
+      background-image:
+        radial-gradient(circle at 20% 10%, rgba(220, 38, 38, 0.14), transparent 35%),
+        radial-gradient(circle at 85% 90%, rgba(245, 158, 11, 0.08), transparent 40%);
+      color: #f3f4f6;
+    }
+    .checker-strip {
+      height: 12px;
+      background-image:
+        linear-gradient(45deg, #ffffff 25%, transparent 25%),
+        linear-gradient(-45deg, #ffffff 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #ffffff 75%),
+        linear-gradient(-45deg, transparent 75%, #ffffff 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+      background-color: #111113;
+      opacity: 0.85;
+    }
+    .sketch-border {
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+    }
+    .sketch-border:hover {
+      border-color: #dc2626;
+      box-shadow: 0 12px 35px rgba(220, 38, 38, 0.22);
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #121215; }
+    ::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-red-600 selection:text-white">
+
+  <div class="checker-strip w-full"></div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-chalkboard/95 backdrop-blur-md border-b border-zinc-800">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-red-600 to-red-900 flex items-center justify-center border border-red-400/30 shadow-lg">
+          <span class="text-2xl">🤘</span>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-rock text-xl sm:text-2xl font-black tracking-wider text-white">CLASSIC ROCK</h1>
+            <span class="hidden sm:inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest bg-red-600/20 text-red-400 border border-red-600/40 rounded">Bar & Grill</span>
+            <span id="cloudStatusDot" title="Estado de sincronización en nube" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+          </div>
+          <p class="text-xs text-zinc-400">Menú Digital & Comandas en Tiempo Real</p>
+        </div>
+      </div>
+
+      <!-- View Switcher & Mesa Badge -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <div id="tableBadgeContainer" class="flex items-center gap-1.5 bg-zinc-900 border border-zinc-700 px-3 py-1.5 rounded-lg text-xs">
+          <span class="text-amber-400">📍</span>
+          <span id="currentTableLabel" class="font-semibold text-zinc-200">Mesa 1</span>
+          <select id="headerTableSelect" onchange="setSelectedTable(this.value)" class="bg-transparent text-amber-400 font-bold focus:outline-none cursor-pointer ml-1"></select>
+        </div>
+
+        <button onclick="switchMainTab('menu')" id="tabMenuBtn" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-display uppercase tracking-wider bg-red-600 text-white font-bold shadow">
+          🍔 Menú
+        </button>
+        <button onclick="openQrModal()" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-display uppercase tracking-wider bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700">
+          📲 QR Mesas
+        </button>
+        <button onclick="switchMainTab('kitchen')" id="tabKitchenBtn" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-display uppercase tracking-wider bg-zinc-800 hover:bg-zinc-700 text-amber-400 border border-amber-500/30 relative">
+          👨‍🍳 Cocina
+          <span id="kitchenPendingBadge" class="hidden ml-1 px-1.5 py-0.2 text-[10px] bg-red-600 text-white rounded-full font-sans font-bold">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+
+    <!-- MENU VIEW -->
+    <section id="menuView">
+      <div class="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-surface/90 border border-zinc-800 p-4 rounded-2xl">
+        <div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold uppercase tracking-wide text-white">
+            Nuestra Carta <span class="text-red-500">Rockera</span>
+          </h2>
+          <p class="text-sm text-zinc-400">Selecciona tus platos, personaliza tus notas para cocina y envía tu pedido directo a la barra.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <input type="text" id="searchInput" oninput="renderProducts()" placeholder="Buscar plato o ingrediente..." class="bg-zinc-900 border border-zinc-700 focus:border-red-500 rounded-xl px-3.5 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none w-full sm:w-60">
+          <div class="flex gap-1.5 overflow-x-auto">
+            <button onclick="setCategory('all')" data-cat="all" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-600 text-white">Todos</button>
+            <button onclick="setCategory('picadas')" data-cat="picadas" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-800 text-zinc-300 hover:bg-zinc-700">Picadas</button>
+            <button onclick="setCategory('burgers')" data-cat="burgers" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-800 text-zinc-300 hover:bg-zinc-700">Burgers & Sándwich</button>
+            <button onclick="setCategory('entradas')" data-cat="entradas" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-800 text-zinc-300 hover:bg-zinc-700">Entradas</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Order Tracker Banner -->
+      <div id="activeOrderTracker" class="hidden mb-6 bg-gradient-to-r from-zinc-900 via-red-950/40 to-zinc-900 border border-red-500/40 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="text-2xl animate-bounce">🔥</span>
+          <div>
+            <p class="text-xs uppercase tracking-wider text-amber-400 font-bold">Pedido en curso • <span id="trackerOrderCode">#001</span></p>
+            <p class="text-sm text-white font-medium" id="trackerStatusText">Enviado a cocina — En espera de preparación</p>
+          </div>
+        </div>
+        <button onclick="document.getElementById('activeOrderTracker').classList.add('hidden')" class="text-xs text-zinc-400 hover:text-white self-end sm:self-center">Ocultar</button>
+      </div>
+
+      <!-- Products Grid -->
+      <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+
+    <!-- KITCHEN VIEW -->
+    <section id="kitchenView" class="hidden">
+      <!-- Login Gate -->
+      <div id="kitchenLoginGate" class="max-w-md mx-auto my-12 bg-surface border border-zinc-800 rounded-2xl p-6 sm:p-8 text-center shadow-2xl">
+        <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-red-600/20 border border-red-500/40 flex items-center justify-center text-3xl">
+          🔐
+        </div>
+        <h2 class="font-display text-2xl font-bold uppercase tracking-wide text-white mb-1">Acceso Restringido Cocina</h2>
+        <p class="text-sm text-zinc-400 mb-6">Ingresa tu palabra clave de turno autorizada para gestionar comandas y caja.</p>
+        <form onsubmit="handleKitchenLogin(event)" class="space-y-4">
+          <input type="password" id="kitchenPassInput" required autocomplete="off" placeholder="Palabra clave de turno..." class="w-full bg-zinc-900 border border-zinc-700 focus:border-red-500 rounded-xl px-4 py-3 text-center text-white tracking-widest focus:outline-none">
+          <p id="kitchenLoginError" class="hidden text-xs text-red-400 font-medium">Palabra clave no autorizada. Intenta nuevamente.</p>
+          <button type="submit" class="w-full py-3 rounded-xl bg-red-600 hover:bg-red-500 font-display uppercase tracking-wider font-bold text-white shadow-lg transition">
+            Ingresar a Cocina
+          </button>
+        </form>
+      </div>
+
+      <!-- Authenticated Kitchen Dashboard -->
+      <div id="kitchenDashboard" class="hidden space-y-6">
+        <div class="bg-surface border border-zinc-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <span class="w-3 h-3 rounded-full bg-emerald-500 animate-ping"></span>
+            <div>
+              <h2 class="font-display text-2xl font-bold uppercase text-white">Panel de Cocina • <span class="text-amber-400">Classic Rock</span></h2>
+              <p class="text-xs text-zinc-400">Sincronizado en la nube: cualquier cambio en menú, precios o fotos se actualiza en todas las mesas.</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="openPhotoManagerModal()" class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-semibold text-white">
+              📸 Gestionar Fotos
+            </button>
+            <button onclick="openMenuEditorModal()" class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-semibold text-amber-400">
+              ⚙️ Editar Menú y Precios
+            </button>
+            <button onclick="logoutKitchen()" class="px-3.5 py-2 rounded-xl bg-red-950/60 hover:bg-red-900/60 border border-red-800/50 text-xs font-semibold text-red-300">
+              Salir
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Cash Register / Shift Summary -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-surface border border-emerald-500/30 rounded-2xl p-4">
+            <div class="flex items-center justify-between text-xs text-zinc-400 mb-1">
+              <span>💵 EFECTIVO (LISTOS)</span>
+              <span class="text-emerald-400 font-bold">Caja</span>
+            </div>
+            <p id="cashTotalDisplay" class="font-display text-2xl sm:text-3xl font-bold text-emerald-400">$0</p>
+          </div>
+
+          <div class="bg-surface border border-purple-500/30 rounded-2xl p-4">
+            <div class="flex items-center justify-between text-xs text-zinc-400 mb-1">
+              <span>📱 NEQUI / TRANSFERENCIA</span>
+              <span class="text-purple-400 font-bold">Digital</span>
+            </div>
+            <p id="nequiTotalDisplay" class="font-display text-2xl sm:text-3xl font-bold text-purple-400">$0</p>
+          </div>
+
+          <div class="bg-surface border border-sky-500/30 rounded-2xl p-4">
+            <div class="flex items-center justify-between text-xs text-zinc-400 mb-1">
+              <span>💳 DATÁFONO / TARJETA</span>
+              <span class="text-sky-400 font-bold">POS</span>
+            </div>
+            <p id="cardTotalDisplay" class="font-display text-2xl sm:text-3xl font-bold text-sky-400">$0</p>
+          </div>
+
+          <div class="bg-gradient-to-br from-amber-950/50 to-surface border border-amber-500/40 rounded-2xl p-4 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between text-xs text-amber-300/80 mb-1">
+                <span>💰 TOTAL LISTO (TURNO)</span>
+                <span id="completedCountBadge" class="font-bold">0 listos</span>
+              </div>
+              <p id="grandTotalDisplay" class="font-display text-2xl sm:text-3xl font-bold text-amber-400">$0</p>
+            </div>
+            <button onclick="resetShiftTotals()" class="mt-2 text-[11px] text-zinc-400 hover:text-red-400 underline self-start">
+              🔄 Reiniciar turno
+            </button>
+          </div>
+        </div>
+
+        <!-- Kitchen Orders Columns -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="bg-surface/80 border border-zinc-800 rounded-2xl p-4">
+            <h3 class="font-display text-lg uppercase tracking-wider text-red-400 font-bold mb-3 flex items-center justify-between">
+              <span>🔔 Nuevos / Pendientes</span>
+              <span id="countPending" class="text-xs bg-red-600/20 border border-red-500/40 px-2 py-0.5 rounded-full">0</span>
+            </h3>
+            <div id="ordersPendingList" class="space-y-3 min-h-[140px]"></div>
+          </div>
+
+          <div class="bg-surface/80 border border-zinc-800 rounded-2xl p-4">
+            <h3 class="font-display text-lg uppercase tracking-wider text-amber-400 font-bold mb-3 flex items-center justify-between">
+              <span>🔥 En Preparación</span>
+              <span id="countPreparing" class="text-xs bg-amber-600/20 border border-amber-500/40 px-2 py-0.5 rounded-full">0</span>
+            </h3>
+            <div id="ordersPreparingList" class="space-y-3 min-h-[140px]"></div>
+          </div>
+
+          <div class="bg-surface/80 border border-zinc-800 rounded-2xl p-4">
+            <h3 class="font-display text-lg uppercase tracking-wider text-emerald-400 font-bold mb-3 flex items-center justify-between">
+              <span>✅ Listos / Entregados</span>
+              <span id="countReady" class="text-xs bg-emerald-600/20 border border-emerald-500/40 px-2 py-0.5 rounded-full">0</span>
+            </h3>
+            <div id="ordersReadyList" class="space-y-3 min-h-[140px]"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Floating Cart Button -->
+  <button id="floatingCartBtn" onclick="toggleCartDrawer(true)" class="fixed bottom-5 right-5 z-40 bg-red-600 hover:bg-red-500 text-white px-5 py-3.5 rounded-full shadow-2xl border border-red-400/40 flex items-center gap-3 transition transform hover:scale-105">
+    <span class="text-xl">🛒</span>
+    <div class="text-left">
+      <p class="text-[10px] uppercase tracking-wider text-red-100 leading-none">Mi Pedido</p>
+      <p id="floatingCartTotal" class="font-display text-base font-bold leading-tight">$0</p>
+    </div>
+    <span id="floatingCartCount" class="w-6 h-6 rounded-full bg-black/40 text-xs font-bold flex items-center justify-center">0</span>
+  </button>
+
+  <!-- Cart Drawer -->
+  <div id="cartDrawer" class="fixed inset-0 z-50 hidden">
+    <div onclick="toggleCartDrawer(false)" class="absolute inset-0 bg-black/75 backdrop-blur-sm"></div>
+    <div class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-surface border-l border-zinc-800 flex flex-col shadow-2xl">
+      <div class="p-4 border-b border-zinc-800 flex items-center justify-between">
+        <div>
+          <h3 class="font-display text-xl font-bold uppercase text-white">Tu Comanda • <span id="drawerTableTitle" class="text-amber-400">Mesa 1</span></h3>
+          <p class="text-xs text-zinc-400">Revisa tus platos y agrega indicaciones para cocina</p>
+        </div>
+        <button onclick="toggleCartDrawer(false)" class="w-8 h-8 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300">✕</button>
+      </div>
+
+      <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+
+      <div class="p-4 border-t border-zinc-800 bg-chalkboard/90 space-y-3">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-amber-400 mb-1.5">📝 Notas para Cocina (Opcional)</label>
+          <div class="flex flex-wrap gap-1.5 mb-2">
+            <button type="button" onclick="appendOrderNote('Sin cebolla')" class="px-2 py-1 text-[11px] bg-zinc-800 hover:bg-zinc-700 rounded-md text-zinc-200">+ Sin cebolla</button>
+            <button type="button" onclick="appendOrderNote('Sin tomate')" class="px-2 py-1 text-[11px] bg-zinc-800 hover:bg-zinc-700 rounded-md text-zinc-200">+ Sin tomate</button>
+            <button type="button" onclick="appendOrderNote('Salsa aparte')" class="px-2 py-1 text-[11px] bg-zinc-800 hover:bg-zinc-700 rounded-md text-zinc-200">+ Salsa aparte</button>
+            <button type="button" onclick="appendOrderNote('Sin ají')" class="px-2 py-1 text-[11px] bg-zinc-800 hover:bg-zinc-700 rounded-md text-zinc-200">+ Sin ají</button>
+            <button type="button" onclick="appendOrderNote('Para llevar')" class="px-2 py-1 text-[11px] bg-zinc-800 hover:bg-zinc-700 rounded-md text-zinc-200">+ Para llevar</button>
+          </div>
+          <textarea id="orderGeneralNotes" rows="2" placeholder="Ej: Hamburguesa sin cebolla, empanadas con bastante ají..." class="w-full bg-zinc-900 border border-zinc-700 focus:border-amber-400 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none"></textarea>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] text-zinc-400 mb-1">Mesa / Ubicación</label>
+            <select id="drawerTableSelect" onchange="setSelectedTable(this.value)" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none"></select>
+          </div>
+          <div>
+            <label class="block text-[11px] text-zinc-400 mb-1">Método de Pago</label>
+            <select id="paymentMethodSelect" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none">
+              <option value="Efectivo">💵 Efectivo</option>
+              <option value="Nequi / Transferencia">📱 Nequi / Transferencia</option>
+              <option value="Datáfono / Tarjeta">💳 Datáfono / Tarjeta</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-1">
+          <span class="text-sm text-zinc-400">Total a pagar</span>
+          <span id="drawerTotalAmount" class="font-display text-2xl font-bold text-white">$0</span>
+        </div>
+
+        <button onclick="submitOrder()" class="w-full py-3.5 rounded-xl bg-red-600 hover:bg-red-500 font-display uppercase tracking-wider font-bold text-white shadow-lg transition">
+          🚀 Enviar Pedido a Cocina
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product Customization Modal -->
+  <div id="productModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div onclick="closeProductModal()" class="absolute inset-0 bg-black/80 backdrop-blur-sm"></div>
+    <div class="relative bg-surface border border-zinc-700 rounded-2xl max-w-md w-full overflow-hidden shadow-2xl">
+      <div class="h-56 bg-zinc-900 relative">
+        <img id="modalProductImg" src="" alt="" class="w-full h-full object-cover">
+        <button onclick="closeProductModal()" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/70 text-white hover:bg-red-600">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h3 id="modalProductName" class="font-display text-2xl font-bold uppercase text-white"></h3>
+            <p id="modalProductDesc" class="text-xs text-zinc-400 mt-1"></p>
+          </div>
+          <span id="modalProductPrice" class="font-display text-xl font-bold text-amber-400"></span>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-1.5">Notas específicas de este plato</label>
+          <div class="flex flex-wrap gap-1.5 mb-2">
+            <button type="button" onclick="appendItemNote('Sin cebolla')" class="px-2 py-1 text-[11px] bg-zinc-800 hover:bg-zinc-700 rounded text-zinc-300">Sin cebolla</button>
+            <button type="button" onclick="appendItemNote('Sin tomate')" class="px-2 py-1 text-[11px] bg-zinc-800 hover:bg-zinc-700 rounded text-zinc-300">Sin tomate</button>
+            <button type="button" onclick="appendItemNote('Sin salsas')" class="px-2 py-1 text-[11px] bg-zinc-800 hover:bg-zinc-700 rounded text-zinc-300">Sin salsas</button>
+            <button type="button" onclick="appendItemNote('Extra salsa')" class="px-2 py-1 text-[11px] bg-zinc-800 hover:bg-zinc-700 rounded text-zinc-300">Extra salsa</button>
+          </div>
+          <input type="text" id="modalItemNote" placeholder="Ej: Sin cebolla caramelizada..." class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none">
+        </div>
+
+        <div class="flex items-center justify-between pt-2">
+          <div class="flex items-center gap-3 bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-1.5">
+            <button type="button" onclick="changeModalQty(-1)" class="text-lg font-bold text-zinc-300 hover:text-white px-1">−</button>
+            <span id="modalItemQty" class="font-bold text-white w-5 text-center">1</span>
+            <button type="button" onclick="changeModalQty(1)" class="text-lg font-bold text-zinc-300 hover:text-white px-1">+</button>
+          </div>
+          <button type="button" onclick="confirmAddProduct()" class="px-6 py-3 rounded-xl bg-red-600 hover:bg-red-500 font-display uppercase tracking-wider font-bold text-white text-sm">
+            Agregar al Pedido
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QR Generator Modal -->
+  <div id="qrModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div onclick="closeQrModal()" class="absolute inset-0 bg-black/80 backdrop-blur-sm"></div>
+    <div class="relative bg-surface border border-zinc-700 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl text-center">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-xl font-bold uppercase text-white">📲 Códigos QR por Mesa</h3>
+        <button onclick="closeQrModal()" class="w-8 h-8 rounded-lg bg-zinc-800 text-zinc-300">✕</button>
+      </div>
+      <p class="text-xs text-zinc-400">Selecciona la mesa para generar su QR único. Al escanearlo, el cliente entrará directo con su mesa asignada.</p>
+
+      <div class="flex items-center justify-center gap-2">
+        <label class="text-xs font-semibold text-zinc-300">Seleccionar Mesa:</label>
+        <select id="qrTableSelect" onchange="generateTableQr()" class="bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-amber-400 font-bold focus:outline-none"></select>
+      </div>
+
+      <div id="qrPrintCard" class="bg-white text-black p-5 rounded-2xl inline-block mx-auto shadow-xl">
+        <p class="font-rock text-lg font-black tracking-wider text-red-700">CLASSIC ROCK</p>
+        <p id="qrCardTableName" class="font-display text-base font-bold uppercase tracking-widest text-zinc-800 mb-3">MESA 1</p>
+        <div id="qrcodeContainer" class="flex justify-center"></div>
+        <p class="text-[11px] font-semibold text-zinc-600 mt-3">Escanea para ver el menú y pedir</p>
+      </div>
+
+      <p id="qrUrlPreview" class="hidden"></p>
+
+      <div class="flex gap-2 justify-center pt-2">
+        <button onclick="downloadQrPng()" class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-xs font-bold uppercase tracking-wider text-white">
+          ⬇️ Descargar PNG
+        </button>
+        <button onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold uppercase tracking-wider text-zinc-200 border border-zinc-700">
+          🖨️ Imprimir
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Photo Manager Modal (Kitchen Only) -->
+  <div id="photoManagerModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div onclick="document.getElementById('photoManagerModal').classList.add('hidden')" class="absolute inset-0 bg-black/80 backdrop-blur-sm"></div>
+    <div class="relative bg-surface border border-zinc-700 rounded-2xl max-w-xl w-full p-6 max-h-[85vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-xl font-bold uppercase text-white">📸 Gestionar Fotos en la Nube</h3>
+        <button onclick="document.getElementById('photoManagerModal').classList.add('hidden')" class="w-8 h-8 rounded-lg bg-zinc-800 text-zinc-300">✕</button>
+      </div>
+      <p class="text-xs text-zinc-400">Las fotos que subas aquí se comprimen automáticamente y se sincronizan en la nube para que todos los celulares las vean al escanear el QR.</p>
+      <div id="photoManagerList" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- Menu Editor Modal (Kitchen Only) -->
+  <div id="menuEditorModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div onclick="document.getElementById('menuEditorModal').classList.add('hidden')" class="absolute inset-0 bg-black/80 backdrop-blur-sm"></div>
+    <div class="relative bg-surface border border-zinc-700 rounded-2xl max-w-2xl w-full p-6 max-h-[85vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-xl font-bold uppercase text-white">⚙️ Editar Platos y Precios (Nube)</h3>
+        <button onclick="document.getElementById('menuEditorModal').classList.add('hidden')" class="w-8 h-8 rounded-lg bg-zinc-800 text-zinc-300">✕</button>
+      </div>
+      <div id="menuEditorList" class="space-y-4"></div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="saveMenuEdits()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold uppercase text-white">
+          ☁️ Guardar en la Nube
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const FIREBASE_DB_URL = 'https://classic-rock-bar-default-rtdb.firebaseio.com';
+
+    const DEFAULT_MENU = [
+      {
+        id: 'picada-nugget',
+        name: 'Picada Nugget',
+        price: 19000,
+        category: 'picadas',
+        image: 'picada-nugget.jpg',
+        ingredients: ['Papa francesa', 'Papa criolla', 'Nuggets de pollo', 'Ají y salsa de la casa']
+      },
+      {
+        id: 'picada-chorizo',
+        name: 'Picada Chorizo',
+        price: 21000,
+        category: 'picadas',
+        image: 'picada-chorizo.jpg',
+        ingredients: ['Papa francesa', 'Papa de casco', 'Chorizo asado', 'Papa criolla', 'Ají y salsa de la casa']
+      },
+      {
+        id: 'empanadas',
+        name: 'Empanadas',
+        price: 3000,
+        category: 'entradas',
+        image: 'empanadas.jpg',
+        ingredients: ['Crujientes doradas', 'Acompañadas con ají casero y salsa de la casa']
+      },
+      {
+        id: 'sandwich-sencillo',
+        name: 'Sándwich Sencillo',
+        price: 13000,
+        category: 'burgers',
+        image: 'sandwich.jpg',
+        ingredients: ['Lechuga', 'Tomate', 'Queso', 'Pollo / Salchicha', 'Salsa de la casa y chimichurri']
+      },
+      {
+        id: 'hamburguesa',
+        name: 'Hamburguesa',
+        price: 18000,
+        category: 'burgers',
+        image: 'hamburguesa.jpg',
+        ingredients: ['Lechuga', 'Tomate', 'Carne 110 g', 'Cebolla caramelizada', 'Queso', 'Salsa de la casa']
+      }
+    ];
+
+    const AUTHORIZED_STAFF = ['gabriel', 'luna', 'sebastian'];
+    const TABLES = ['Mesa 1', 'Mesa 2', 'Mesa 3', 'Mesa 4', 'Mesa 5', 'Mesa 6', 'Mesa 7', 'Mesa 8', 'Mesa 9', 'Mesa 10', 'Barra', 'Para Llevar'];
+
+    let menuItems = JSON.parse(localStorage.getItem('cr_menu_items')) || DEFAULT_MENU;
+    let customPhotos = JSON.parse(localStorage.getItem('cr_custom_photos')) || {};
+    let orders = JSON.parse(localStorage.getItem('cr_orders')) || [];
+    let shiftTotals = JSON.parse(localStorage.getItem('cr_shift_totals')) || { cash: 0, nequi: 0, card: 0, count: 0 };
+    let cart = [];
+    let selectedCategory = 'all';
+    let selectedTable = 'Mesa 1';
+    let currentModalProduct = null;
+    let modalQty = 1;
+    let authenticatedUser = sessionStorage.getItem('cr_kitchen_user') || null;
+    let lastActiveOrderId = sessionStorage.getItem('cr_last_order_id') || null;
+    let lastKnownPendingCount = 0;
+
+    async function cloudGet(path) {
+      try {
+        const res = await fetch(`${FIREBASE_DB_URL}/${path}.json`);
+        if (!res.ok) return null;
+        setCloudOnline(true);
+        return await res.json();
+      } catch (err) {
+        setCloudOnline(false);
+        return null;
+      }
+    }
+
+    async function cloudPut(path, data) {
+      try {
+        const res = await fetch(`${FIREBASE_DB_URL}/${path}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        setCloudOnline(res.ok);
+        return res.ok;
+      } catch (err) {
+        setCloudOnline(false);
+        return false;
+      }
+    }
+
+    function setCloudOnline(online) {
+      const dot = document.getElementById('cloudStatusDot');
+      if (!dot) return;
+      dot.className = online
+        ? 'w-2.5 h-2.5 rounded-full bg-emerald-400'
+        : 'w-2.5 h-2.5 rounded-full bg-red-500';
+      dot.title = online ? 'Conectado a la nube en tiempo real' : 'Sin conexión a internet (modo local)';
+    }
+
+    function playNewOrderChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+        osc.frequency.setValueAtTime(880, ctx.currentTime + 0.15);
+        gain.gain.setValueAtTime(0.18, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.45);
+      } catch (e) {}
+    }
+
+    async function syncFromCloud(initial = false) {
+      const cloudData = await cloudGet('classicRock');
+      if (!cloudData) {
+        if (initial) {
+          await cloudPut('classicRock', {
+            menuItems,
+            customPhotos,
+            orders,
+            shiftTotals
+          });
+        }
+        return;
+      }
+
+      if (Array.isArray(cloudData.menuItems) && cloudData.menuItems.length > 0) {
+        const prevStr = JSON.stringify(menuItems);
+        const nextStr = JSON.stringify(cloudData.menuItems);
+        if (prevStr !== nextStr) {
+          menuItems = cloudData.menuItems;
+          localStorage.setItem('cr_menu_items', nextStr);
+          renderProducts();
+        }
+      }
+
+      if (cloudData.customPhotos && typeof cloudData.customPhotos === 'object') {
+        const prevPhotos = JSON.stringify(customPhotos);
+        const nextPhotos = JSON.stringify(cloudData.customPhotos);
+        if (prevPhotos !== nextPhotos) {
+          customPhotos = cloudData.customPhotos;
+          localStorage.setItem('cr_custom_photos', nextPhotos);
+          renderProducts();
+        }
+      }
+
+      const cloudOrders = Array.isArray(cloudData.orders) ? cloudData.orders : [];
+      const pendingCount = cloudOrders.filter(o => o.status === 'pending').length;
+      if (!initial && authenticatedUser && pendingCount > lastKnownPendingCount) {
+        playNewOrderChime();
+      }
+      lastKnownPendingCount = pendingCount;
+
+      orders = cloudOrders;
+      localStorage.setItem('cr_orders', JSON.stringify(orders));
+
+      if (cloudData.shiftTotals) {
+        shiftTotals = cloudData.shiftTotals;
+        localStorage.setItem('cr_shift_totals', JSON.stringify(shiftTotals));
+      }
+
+      updateCustomerOrderTracker();
+      renderKitchenDashboard();
+    }
+
+    function updateCustomerOrderTracker() {
+      if (!lastActiveOrderId) return;
+      const myOrder = orders.find(o => o.id === lastActiveOrderId);
+      if (!myOrder) return;
+
+      const tracker = document.getElementById('activeOrderTracker');
+      const codeEl = document.getElementById('trackerOrderCode');
+      const statusEl = document.getElementById('trackerStatusText');
+      codeEl.textContent = `${myOrder.id} (${myOrder.table})`;
+
+      if (myOrder.status === 'pending') {
+        statusEl.textContent = '¡Pedido recibido en cocina! En espera de preparación.';
+      } else if (myOrder.status === 'preparing') {
+        statusEl.textContent = '🔥 ¡Tu pedido ya se está preparando en cocina!';
+      } else if (myOrder.status === 'ready') {
+        statusEl.textContent = '✅ ¡Tu pedido está LISTO! En breve te lo llevamos a tu mesa.';
+      }
+      tracker.classList.remove('hidden');
+    }
+
+    function getFallbackSvg(name) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">
+        <rect width="600" height="400" fill="#18181b"/>
+        <circle cx="300" cy="180" r="95" fill="#27272a" stroke="#dc2626" stroke-width="4"/>
+        <text x="300" y="192" text-anchor="middle" font-size="56">🍔</text>
+        <text x="300" y="325" text-anchor="middle" fill="#f4f4f5" font-family="sans-serif" font-weight="bold" font-size="24">${name}</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    function formatCOP(val) {
+      return '$' + Number(val || 0).toLocaleString('es-CO');
+    }
+
+    async function initApp() {
+      populateTableSelectors();
+
+      const params = new URLSearchParams(window.location.search);
+      const mesaParam = params.get('mesa');
+      if (mesaParam) {
+        const matched = TABLES.find(t => t.toLowerCase() === mesaParam.toLowerCase()) || mesaParam;
+        selectedTable = matched;
+        document.getElementById('headerTableSelect').classList.add('hidden');
+        document.getElementById('drawerTableSelect').disabled = true;
+      }
+      setSelectedTable(selectedTable);
+      renderProducts();
+      updateCartUI();
+      updateKitchenAuthUI();
+      renderKitchenDashboard();
+
+      await syncFromCloud(true);
+      setInterval(() => syncFromCloud(false), 4000);
+    }
+
+    function populateTableSelectors() {
+      const selects = ['headerTableSelect', 'drawerTableSelect', 'qrTableSelect'];
+      selects.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.innerHTML = TABLES.map(t => `<option value="${t}">${t}</option>`).join('');
+      });
+    }
+
+    function setSelectedTable(table) {
+      selectedTable = table;
+      document.getElementById('currentTableLabel').textContent = table;
+      document.getElementById('drawerTableTitle').textContent = table;
+      const hSel = document.getElementById('headerTableSelect');
+      const dSel = document.getElementById('drawerTableSelect');
+      if (hSel) hSel.value = table;
+      if (dSel) dSel.value = table;
+    }
+
+    function setCategory(cat) {
+      selectedCategory = cat;
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        if (btn.dataset.cat === cat) {
+          btn.className = 'cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-600 text-white';
+        } else {
+          btn.className = 'cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-800 text-zinc-300 hover:bg-zinc-700';
+        }
+      });
+      renderProducts();
+    }
+
+    function getProductImageSrc(item) {
+      return customPhotos[item.id] || item.image;
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById('productsGrid');
+      const query = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+
+      const filtered = menuItems.filter(item => {
+        const matchesCat = selectedCategory === 'all' || item.category === selectedCategory;
+        const matchesQuery = !query ||
+          item.name.toLowerCase().includes(query) ||
+          item.ingredients.some(ing => ing.toLowerCase().includes(query));
+        return matchesCat && matchesQuery;
+      });
+
+      grid.innerHTML = filtered.map(item => {
+        const imgSrc = getProductImageSrc(item);
+        const fallback = getFallbackSvg(item.name);
+        return `
+          <article class="bg-card sketch-border rounded-2xl overflow-hidden flex flex-col justify-between transition duration-200">
+            <div>
+              <div class="relative h-56 bg-zinc-900 overflow-hidden cursor-pointer group" onclick="openProductModal('${item.id}')">
+                <img src="${imgSrc}" onerror="this.onerror=null;this.src='${fallback}';" alt="${item.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+                <span class="absolute bottom-3 right-3 px-3 py-1 rounded-xl bg-red-600 text-white font-display text-xl font-bold shadow-lg">
+                  ${formatCOP(item.price)}
+                </span>
+              </div>
+              <div class="p-4">
+                <h3 class="font-display text-2xl font-bold uppercase tracking-wide text-white">${item.name}</h3>
+                <ul class="mt-2 space-y-1">
+                  ${item.ingredients.map(ing => `
+                    <li class="text-xs text-zinc-300 flex items-center gap-2">
+                      <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
+                      <span>${ing}</span>
+                    </li>
+                  `).join('')}
+                </ul>
+              </div>
+            </div>
+            <div class="px-4 pb-4 pt-2 flex items-center gap-2">
+              <button onclick="quickAddToCart('${item.id}')" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-display uppercase tracking-wider text-sm font-bold transition">
+                + Agregar
+              </button>
+              <button onclick="openProductModal('${item.id}')" class="px-3 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold border border-zinc-700" title="Agregar con notas">
+                📝 Notas
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function openProductModal(id) {
+      const item = menuItems.find(p => p.id === id);
+      if (!item) return;
+      currentModalProduct = item;
+      modalQty = 1;
+      document.getElementById('modalProductImg').src = getProductImageSrc(item);
+      document.getElementById('modalProductImg').onerror = function() { this.src = getFallbackSvg(item.name); };
+      document.getElementById('modalProductName').textContent = item.name;
+      document.getElementById('modalProductDesc').textContent = item.ingredients.join(' • ');
+      document.getElementById('modalProductPrice').textContent = formatCOP(item.price);
+      document.getElementById('modalItemNote').value = '';
+      document.getElementById('modalItemQty').textContent = '1';
+      document.getElementById('productModal').classList.remove('hidden');
+    }
+
+    function closeProductModal() {
+      document.getElementById('productModal').classList.add('hidden');
+    }
+
+    function changeModalQty(delta) {
+      modalQty = Math.max(1, modalQty + delta);
+      document.getElementById('modalItemQty').textContent = modalQty;
+    }
+
+    function appendItemNote(text) {
+      const input = document.getElementById('modalItemNote');
+      input.value = input.value ? `${input.value}, ${text}` : text;
+    }
+
+    function appendOrderNote(text) {
+      const area = document.getElementById('orderGeneralNotes');
+      area.value = area.value ? `${area.value}, ${text}` : text;
+    }
+
+    function quickAddToCart(id) {
+      const item = menuItems.find(p => p.id === id);
+      if (!item) return;
+      addItemToCart(item, 1, '');
+    }
+
+    function confirmAddProduct() {
+      if (!currentModalProduct) return;
+      const note = document.getElementById('modalItemNote').value.trim();
+      addItemToCart(currentModalProduct, modalQty, note);
+      closeProductModal();
+    }
+
+    function addItemToCart(item, qty, note) {
+      const existing = cart.find(c => c.id === item.id && c.note === note);
+      if (existing) {
+        existing.qty += qty;
+      } else {
+        cart.push({ id: item.id, name: item.name, price: item.price, qty, note });
+      }
+      updateCartUI();
+    }
+
+    function updateCartItemQty(index, delta) {
+      cart[index].qty += delta;
+      if (cart[index].qty <= 0) cart.splice(index, 1);
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      const totalCount = cart.reduce((acc, item) => acc + item.qty, 0);
+      const totalPrice = cart.reduce((acc, item) => acc + item.price * item.qty, 0);
+
+      document.getElementById('floatingCartCount').textContent = totalCount;
+      document.getElementById('floatingCartTotal').textContent = formatCOP(totalPrice);
+      document.getElementById('drawerTotalAmount').textContent = formatCOP(totalPrice);
+
+      const container = document.getElementById('cartItemsContainer');
+      if (cart.length === 0) {
+        container.innerHTML = `<div class="text-center py-12 text-zinc-500 text-sm">Tu comanda está vacía.<br>Selecciona platos del menú para comenzar.</div>`;
+        return;
+      }
+
+      container.innerHTML = cart.map((item, idx) => `
+        <div class="bg-zinc-900/90 border border-zinc-800 rounded-xl p-3 flex items-center justify-between gap-3">
+          <div class="flex-1">
+            <p class="font-display text-base uppercase font-bold text-white">${item.name}</p>
+            <p class="text-xs text-amber-400 font-semibold">${formatCOP(item.price * item.qty)}</p>
+            ${item.note ? `<p class="text-[11px] text-red-300 mt-1 bg-red-950/50 px-2 py-0.5 rounded inline-block">📝 ${item.note}</p>` : ''}
+          </div>
+          <div class="flex items-center gap-2 bg-zinc-800 rounded-lg px-2 py-1">
+            <button onclick="updateCartItemQty(${idx}, -1)" class="text-zinc-300 hover:text-white font-bold px-1">−</button>
+            <span class="text-xs font-bold text-white">${item.qty}</span>
+            <button onclick="updateCartItemQty(${idx}, 1)" class="text-zinc-300 hover:text-white font-bold px-1">+</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleCartDrawer(open) {
+      document.getElementById('cartDrawer').classList.toggle('hidden', !open);
+    }
+
+    async function submitOrder() {
+      if (cart.length === 0) {
+        alert('Agrega al menos un plato antes de enviar el pedido.');
+        return;
+      }
+      const total = cart.reduce((acc, i) => acc + i.price * i.qty, 0);
+      const generalNotes = document.getElementById('orderGeneralNotes').value.trim();
+      const paymentMethod = document.getElementById('paymentMethodSelect').value;
+
+      const newOrder = {
+        id: 'ORD-' + Date.now().toString().slice(-4),
+        table: selectedTable,
+        items: [...cart],
+        generalNotes,
+        paymentMethod,
+        total,
+        status: 'pending',
+        createdAt: new Date().toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })
+      };
+
+      const latestOrders = (await cloudGet('classicRock/orders')) || orders;
+      orders = [newOrder, ...(Array.isArray(latestOrders) ? latestOrders : [])];
+      localStorage.setItem('cr_orders', JSON.stringify(orders));
+      await cloudPut('classicRock/orders', orders);
+
+      lastActiveOrderId = newOrder.id;
+      sessionStorage.setItem('cr_last_order_id', lastActiveOrderId);
+
+      cart = [];
+      document.getElementById('orderGeneralNotes').value = '';
+      updateCartUI();
+      toggleCartDrawer(false);
+      updateCustomerOrderTracker();
+      renderKitchenDashboard();
+    }
+
+    function switchMainTab(tab) {
+      const isMenu = tab === 'menu';
+      document.getElementById('menuView').classList.toggle('hidden', !isMenu);
+      document.getElementById('kitchenView').classList.toggle('hidden', isMenu);
+
+      document.getElementById('tabMenuBtn').className = isMenu
+        ? 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-display uppercase tracking-wider bg-red-600 text-white font-bold shadow'
+        : 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-display uppercase tracking-wider bg-zinc-800 text-zinc-300';
+
+      document.getElementById('tabKitchenBtn').className = !isMenu
+        ? 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-display uppercase tracking-wider bg-amber-500 text-black font-bold shadow'
+        : 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-display uppercase tracking-wider bg-zinc-800 text-amber-400 border border-amber-500/30';
+    }
+
+    function handleKitchenLogin(e) {
+      e.preventDefault();
+      const input = document.getElementById('kitchenPassInput').value.trim();
+      if (AUTHORIZED_STAFF.includes(input.toLowerCase())) {
+        authenticatedUser = input.charAt(0).toUpperCase() + input.slice(1).toLowerCase();
+        sessionStorage.setItem('cr_kitchen_user', authenticatedUser);
+        document.getElementById('kitchenPassInput').value = '';
+        document.getElementById('kitchenLoginError').classList.add('hidden');
+        updateKitchenAuthUI();
+        renderKitchenDashboard();
+      } else {
+        document.getElementById('kitchenLoginError').classList.remove('hidden');
+      }
+    }
+
+    function logoutKitchen() {
+      authenticatedUser = null;
+      sessionStorage.removeItem('cr_kitchen_user');
+      updateKitchenAuthUI();
+    }
+
+    function updateKitchenAuthUI() {
+      const loggedIn = Boolean(authenticatedUser);
+      document.getElementById('kitchenLoginGate').classList.toggle('hidden', loggedIn);
+      document.getElementById('kitchenDashboard').classList.toggle('hidden', !loggedIn);
+    }
+
+    async function advanceOrderStatus(orderId, nextStatus) {
+      const order = orders.find(o => o.id === orderId);
+      if (!order) return;
+
+      if (nextStatus === 'ready' && !order.countedInShift) {
+        order.countedInShift = true;
+        if (order.paymentMethod.includes('Efectivo')) {
+          shiftTotals.cash += order.total;
+        } else if (order.paymentMethod.includes('Nequi')) {
+          shiftTotals.nequi += order.total;
+        } else {
+          shiftTotals.card += order.total;
+        }
+        shiftTotals.count += 1;
+        localStorage.setItem('cr_shift_totals', JSON.stringify(shiftTotals));
+        await cloudPut('classicRock/shiftTotals', shiftTotals);
+      }
+
+      order.status = nextStatus;
+      localStorage.setItem('cr_orders', JSON.stringify(orders));
+      await cloudPut('classicRock/orders', orders);
+      renderKitchenDashboard();
+    }
+
+    async function archiveOrder(orderId) {
+      orders = orders.filter(o => o.id !== orderId);
+      localStorage.setItem('cr_orders', JSON.stringify(orders));
+      await cloudPut('classicRock/orders', orders);
+      renderKitchenDashboard();
+    }
+
+    async function resetShiftTotals() {
+      if (!confirm('¿Reiniciar los contadores de Efectivo y Nequi del turno a $0 para todos?')) return;
+      shiftTotals = { cash: 0, nequi: 0, card: 0, count: 0 };
+      localStorage.setItem('cr_shift_totals', JSON.stringify(shiftTotals));
+      await cloudPut('classicRock/shiftTotals', shiftTotals);
+      renderKitchenDashboard();
+    }
+
+    function renderKitchenDashboard() {
+      const pending = orders.filter(o => o.status === 'pending');
+      const preparing = orders.filter(o => o.status === 'preparing');
+      const ready = orders.filter(o => o.status === 'ready');
+
+      const badge = document.getElementById('kitchenPendingBadge');
+      badge.textContent = pending.length;
+      badge.classList.toggle('hidden', pending.length === 0);
+
+      document.getElementById('countPending').textContent = pending.length;
+      document.getElementById('countPreparing').textContent = preparing.length;
+      document.getElementById('countReady').textContent = ready.length;
+
+      document.getElementById('cashTotalDisplay').textContent = formatCOP(shiftTotals.cash);
+      document.getElementById('nequiTotalDisplay').textContent = formatCOP(shiftTotals.nequi);
+      document.getElementById('cardTotalDisplay').textContent = formatCOP(shiftTotals.card);
+      document.getElementById('grandTotalDisplay').textContent = formatCOP(shiftTotals.cash + shiftTotals.nequi + shiftTotals.card);
+      document.getElementById('completedCountBadge').textContent = `${shiftTotals.count} listos`;
+
+      document.getElementById('ordersPendingList').innerHTML = renderOrderCards(pending, 'pending');
+      document.getElementById('ordersPreparingList').innerHTML = renderOrderCards(preparing, 'preparing');
+      document.getElementById('ordersReadyList').innerHTML = renderOrderCards(ready, 'ready');
+    }
+
+    function renderOrderCards(list, status) {
+      if (list.length === 0) {
+        return `<p class="text-xs text-zinc-600 text-center py-8">Sin comandas en esta columna</p>`;
+      }
+      return list.map(o => `
+        <div class="bg-zinc-900 border border-zinc-700/80 rounded-xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-0.5 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 font-display text-sm font-bold uppercase">
+              📍 ${o.table}
+            </span>
+            <span class="text-[11px] text-zinc-400">${o.id} • ${o.createdAt}</span>
+          </div>
+
+          <ul class="space-y-1 border-y border-zinc-800 py-2">
+            ${o.items.map(i => `
+              <li class="text-xs text-zinc-200">
+                <span class="font-bold text-red-400">${i.qty}x</span> ${i.name}
+                ${i.note ? `<span class="block text-[11px] text-amber-300 pl-4">↳ 📝 ${i.note}</span>` : ''}
+              </li>
+            `).join('')}
+          </ul>
+
+          ${o.generalNotes ? `
+            <div class="bg-red-950/60 border border-red-500/40 rounded-lg px-2.5 py-1.5 text-xs text-red-200">
+              <strong>⚠️ Nota general:</strong> ${o.generalNotes}
+            </div>
+          ` : ''}
+
+          <div class="flex items-center justify-between text-xs pt-1">
+            <span class="text-zinc-400">${o.paymentMethod}</span>
+            <span class="font-display text-base font-bold text-white">${formatCOP(o.total)}</span>
+          </div>
+
+          <div class="pt-1">
+            ${status === 'pending' ? `
+              <button onclick="advanceOrderStatus('${o.id}', 'preparing')" class="w-full py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs uppercase">
+                🔥 Empezar a Preparar
+              </button>
+            ` : ''}
+            ${status === 'preparing' ? `
+              <button onclick="advanceOrderStatus('${o.id}', 'ready')" class="w-full py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase">
+                ✅ Marcar Listo y Sumar Caja
+              </button>
+            ` : ''}
+            ${status === 'ready' ? `
+              <button onclick="archiveOrder('${o.id}')" class="w-full py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-400 text-[11px]">
+                Archivar tarjeta (mantiene total en caja)
+              </button>
+            ` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openQrModal() {
+      document.getElementById('qrModal').classList.remove('hidden');
+      generateTableQr();
+    }
+
+    function closeQrModal() {
+      document.getElementById('qrModal').classList.add('hidden');
+    }
+
+    function generateTableQr() {
+      const table = document.getElementById('qrTableSelect').value || 'Mesa 1';
+      document.getElementById('qrCardTableName').textContent = table.toUpperCase();
+
+      const baseUrl = window.location.href.split('?')[0];
+      const targetUrl = `${baseUrl}?mesa=${encodeURIComponent(table)}`;
+
+      const container = document.getElementById('qrcodeContainer');
+      container.innerHTML = '';
+      new QRCode(container, {
+        text: targetUrl,
+        width: 190,
+        height: 190,
+        colorDark: '#000000',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.H
+      });
+    }
+
+    function downloadQrPng() {
+      const canvas = document.querySelector('#qrcodeContainer canvas');
+      if (!canvas) return;
+      const table = document.getElementById('qrTableSelect').value || 'Mesa';
+      const link = document.createElement('a');
+      link.download = `QR-ClassicRock-${table.replace(/\s+/g, '-')}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    function openPhotoManagerModal() {
+      const list = document.getElementById('photoManagerList');
+      list.innerHTML = menuItems.map(item => `
+        <div class="flex items-center justify-between gap-3 bg-zinc-900 border border-zinc-800 p-3 rounded-xl">
+          <div class="flex items-center gap-3">
+            <img src="${getProductImageSrc(item)}" class="w-14 h-14 rounded-lg object-cover bg-zinc-800">
+            <div>
+              <p class="font-bold text-sm text-white">${item.name}</p>
+              <p class="text-[11px] text-zinc-400">${customPhotos[item.id] ? '☁️ Foto sincronizada en nube' : 'Archivo base: ' + item.image}</p>
+            </div>
+          </div>
+          <label class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-xs font-bold text-white cursor-pointer">
+            Cambiar foto
+            <input type="file" accept="image/*" class="hidden" onchange="uploadCustomPhoto(event, '${item.id}')">
+          </label>
+        </div>
+      `).join('');
+      document.getElementById('photoManagerModal').classList.remove('hidden');
+    }
+
+    function compressImageToDataUrl(file, maxWidth = 800, quality = 0.72) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+          const img = new Image();
+          img.onload = function() {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function uploadCustomPhoto(e, itemId) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const compressedDataUrl = await compressImageToDataUrl(file);
+      customPhotos[itemId] = compressedDataUrl;
+      localStorage.setItem('cr_custom_photos', JSON.stringify(customPhotos));
+      await cloudPut(`classicRock/customPhotos/${itemId}`, compressedDataUrl);
+      renderProducts();
+      openPhotoManagerModal();
+    }
+
+    function openMenuEditorModal() {
+      const list = document.getElementById('menuEditorList');
+      list.innerHTML = menuItems.map((item, idx) => `
+        <div class="bg-zinc-900 border border-zinc-800 p-4 rounded-xl space-y-2">
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[11px] text-zinc-400">Nombre del plato</label>
+              <input type="text" id="editName_${idx}" value="${item.name}" class="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+            </div>
+            <div>
+              <label class="text-[11px] text-zinc-400">Precio (COP)</label>
+              <input type="number" id="editPrice_${idx}" value="${item.price}" class="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+            </div>
+          </div>
+          <div>
+            <label class="text-[11px] text-zinc-400">Ingredientes (separados por coma)</label>
+            <input type="text" id="editIng_${idx}" value="${item.ingredients.join(', ')}" class="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+          </div>
+        </div>
+      `).join('');
+      document.getElementById('menuEditorModal').classList.remove('hidden');
+    }
+
+    async function saveMenuEdits() {
+      menuItems = menuItems.map((item, idx) => ({
+        ...item,
+        name: document.getElementById(`editName_${idx}`).value.trim() || item.name,
+        price: Number(document.getElementById(`editPrice_${idx}`).value) || item.price,
+        ingredients: document.getElementById(`editIng_${idx}`).value.split(',').map(s => s.trim()).filter(Boolean)
+      }));
+      localStorage.setItem('cr_menu_items', JSON.stringify(menuItems));
+      await cloudPut('classicRock/menuItems', menuItems);
+      renderProducts();
+      document.getElementById('menuEditorModal').classList.add('hidden');
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
