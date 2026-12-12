@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Classic Rock Burgers & Bar - Pedidos</title>
+  <style>
+    :root {
+      --bg-dark: #0f0f11;
+      --bg-card: #1a1a1f;
+      --bg-input: #26262e;
+      --accent-red: #e63946;
+      --accent-gold: #f4a261;
+      --accent-green: #2a9d8f;
+      --text-main: #f1f1f1;
+      --text-muted: #a0a0ab;
+      --border: #32323c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: 40px;
+    }
+
+    /* HEADER & LOGO CLASSIC ROCK */
+    header {
+      background: linear-gradient(180deg, #1f1215 0%, var(--bg-dark) 100%);
+      border-bottom: 2px solid var(--accent-red);
+      padding: 20px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo-container {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-badge {
+      width: 48px;
+      height: 48px;
+      background: var(--accent-red);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--accent-gold);
+      box-shadow: 0 0 15px rgba(230, 57, 70, 0.5);
+    }
+
+    .logo-title {
+      font-size: 1.6rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #fff;
+      text-shadow: 2px 2px 0px var(--accent-red);
+    }
+
+    .logo-subtitle {
+      font-size: 0.75rem;
+      color: var(--accent-gold);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+
+    /* BANNER DE ALERTAS EN VIVO */
+    #alert-banner {
+      position: fixed;
+      top: 90px;
+      right: 20px;
+      background: #1e1e24;
+      border-left: 5px solid var(--accent-gold);
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      border-radius: 8px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.7);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transform: translateX(130%);
+      transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      z-index: 999;
+      max-width: 340px;
+    }
+
+    #alert-banner.show {
+      transform: translateX(0);
+    }
+
+    .alert-icon {
+      font-size: 1.5rem;
+    }
+
+    .alert-content h4 {
+      font-size: 0.9rem;
+      color: var(--accent-gold);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .alert-content p {
+      font-size: 0.85rem;
+      color: var(--text-main);
+      margin-top: 2px;
+    }
+
+    /* LAYOUT PRINCIPAL */
+    .container {
+      max-width: 1100px;
+      margin: 25px auto;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 820px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .section-title {
+      font-size: 1.2rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* MENÚ DE PRODUCTOS */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .product-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .product-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent-gold);
+    }
+
+    .product-emoji {
+      font-size: 2.2rem;
+      margin-bottom: 8px;
+    }
+
+    .product-name {
+      font-weight: 700;
+      font-size: 1.05rem;
+      margin-bottom: 4px;
+    }
+
+    .product-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      line-height: 1.3;
+    }
+
+    .product-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .product-price {
+      font-weight: 800;
+      color: var(--accent-gold);
+      font-size: 1.05rem;
+    }
+
+    .btn-add {
+      background: var(--accent-red);
+      color: white;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-add:hover {
+      background: #c92a37;
+    }
+
+    /* PANEL DEL CLIENTE: PEDIR PARA LLEVAR Y CANCELAR */
+    .order-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      height: fit-content;
+      position: sticky;
+      top: 100px;
+    }
+
+    .mode-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .mode-btn {
+      padding: 12px 10px;
+      background: var(--bg-input);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 0.9rem;
+    }
+
+    .mode-btn.active {
+      background: var(--accent-red);
+      color: #fff;
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 10px rgba(230, 57, 70, 0.35);
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: #fff;
+      font-size: 0.9rem;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--accent-gold);
+    }
+
+    /* LISTA DE CARRITO */
+    .cart-items {
+      margin: 16px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 0;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+
+    .cart-empty {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      padding: 14px 0;
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+    }
+
+    .cart-item-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .qty-btn {
+      background: var(--bg-input);
+      color: #fff;
+      border: 1px solid var(--border);
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .cart-total {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-bottom: 16px;
+    }
+
+    .cart-total span:last-child {
+      color: var(--accent-gold);
+    }
+
+    /* BOTONES DE ACCIÓN (CONFIRMAR Y CANCELAR) */
+    .action-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-confirm {
+      width: 100%;
+      padding: 13px;
+      background: var(--accent-green);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .btn-confirm:hover {
+      opacity: 0.9;
+    }
+
+    .btn-cancel {
+      width: 100%;
+      padding: 10px;
+      background: transparent;
+      color: var(--accent-red);
+      border: 1px solid var(--accent-red);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-cancel:hover {
+      background: rgba(230, 57, 70, 0.15);
+    }
+
+    /* TARJETA DE ESTADO DEL PEDIDO CONFIRMADO */
+    #active-order-box {
+      display: none;
+      background: #142220;
+      border: 1px solid var(--accent-green);
+      border-radius: 8px;
+      padding: 16px;
+      margin-top: 14px;
+    }
+
+    #active-order-box.cancelled {
+      background: #261417;
+      border-color: var(--accent-red);
+    }
+
+    .order-status-badge {
+      display: inline-block;
+      background: var(--accent-green);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .cancelled .order-status-badge {
+      background: var(--accent-red);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ENCABEZADO CON LOGO CLASSIC ROCK -->
+  <header>
+    <div class="logo-container">
+      <div class="logo-badge">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f4a261" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+        </svg>
+      </div>
+      <div>
+        <div class="logo-title">Classic Rock Grill</div>
+        <div class="logo-subtitle">Burgers • Ribs • Live Sound</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- SISTEMA DE ALERTAS VISUALES -->
+  <div id="alert-banner">
+    <div class="alert-icon" id="alert-icon">🎸</div>
+    <div class="alert-content">
+      <h4 id="alert-title">Alerta Classic Rock</h4>
+      <p id="alert-msg">Mensaje de notificación</p>
+    </div>
+  </div>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="container">
+    
+    <!-- COLUMNA IZQUIERDA: MENÚ -->
+    <section>
+      <h2 class="section-title">🔥 Menú Estelar</h2>
+      <div class="menu-grid" id="menu-container"></div>
+    </section>
+
+    <!-- COLUMNA DERECHA: SECCIÓN DE CLIENTES (PARA LLEVAR Y CANCELAR) -->
+    <aside class="order-panel">
+      <h2 class="section-title">🧾 Tu Pedido</h2>
+
+      <!-- SELECTOR: PARA LLEVAR vs EN LOCAL -->
+      <div class="mode-selector">
+        <button type="button" class="mode-btn active" id="btn-llevar" onclick="setModalidad('Para llevar')">
+          🥡 Pedir para llevar
+        </button>
+        <button type="button" class="mode-btn" id="btn-mesa" onclick="setModalidad('En mesa')">
+          🍽️ Comer en local
+        </button>
+      </div>
+
+      <!-- FORMULARIO DINÁMICO SEGÚN MODALIDAD -->
+      <div id="form-llevar">
+        <div class="form-group">
+          <label for="cliente-nombre">Nombre de quien recoge *</label>
+          <input type="text" id="cliente-nombre" class="form-control" placeholder="Ej. Carlos Mendoza">
+        </div>
+        <div class="form-group">
+          <label for="cliente-telefono">Teléfono / WhatsApp *</label>
+          <input type="tel" id="cliente-telefono" class="form-control" placeholder="Ej. 300 123 4567">
+        </div>
+        <div class="form-group">
+          <label for="hora-recogida">Tiempo de recogida</label>
+          <select id="hora-recogida" class="form-control">
+            <option value="Lo antes posible (20 min)">⚡ Lo antes posible (20 min)</option>
+            <option value="En 40 minutos">🕒 En 40 minutos</option>
+            <option value="En 1 hora">🕕 En 1 hora</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="form-mesa" style="display: none;">
+        <div class="form-group">
+          <label for="numero-mesa">Número de Mesa *</label>
+          <input type="number" id="numero-mesa" class="form-control" placeholder="Ej. 5" min="1">
+        </div>
+        <div class="form-group">
+          <label for="nombre-mesa">Tu nombre</label>
+          <input type="text" id="nombre-mesa" class="form-control" placeholder="Ej. Laura">
+        </div>
+      </div>
+
+      <!-- CARRITO DE COMPRAS -->
+      <div class="cart-items" id="cart-items">
+        <div class="cart-empty">Aún no has agregado productos del menú.</div>
+      </div>
+
+      <div class="cart-total">
+        <span>Total:</span>
+        <span id="cart-total-amount">$0</span>
+      </div>
+
+      <!-- BOTONES DE CONFIRMAR Y CANCELAR -->
+      <div class="action-buttons" id="order-actions">
+        <button type="button" class="btn-confirm" onclick="confirmarPedido()">
+          🤘 Confirmar Pedido
+        </button>
+        <button type="button" class="btn-cancel" onclick="cancelarCarrito()">
+          🗑️ Vaciar / Cancelar Pedido
+        </button>
+      </div>
+
+      <!-- ESTADO DEL PEDIDO EN CURSO (CON OPCIÓN A CANCELAR) -->
+      <div id="active-order-box">
+        <span class="order-status-badge" id="order-badge">En preparación</span>
+        <p id="order-summary-text" style="font-size: 0.88rem; line-height: 1.4; margin-bottom: 12px;"></p>
+        <button type="button" class="btn-cancel" id="btn-cancel-confirmed" onclick="cancelarPedidoConfirmado()">
+          ❌ Cancelar Pedido
+        </button>
+        <button type="button" class="btn-confirm" id="btn-new-order" style="display:none; margin-top:8px;" onclick="reiniciarTodo()">
+          🔄 Hacer Nuevo Pedido
+        </button>
+      </div>
+
+    </aside>
+  </main>
+
+  <script>
+    // 1. CATÁLOGO DE PRODUCTOS CLASSIC ROCK
+    const productos = [
+      { id: 1, nombre: "Highway to Hell Burger", desc: "Doble carne, tocino ahumado, queso cheddar y salsa BBQ picante.", precio: 26000, emoji: "🍔" },
+      { id: 2, nombre: "Led Zeppelin Ribs", desc: "Costillas de cerdo glaseadas en Jack Daniel's con papas rústicas.", precio: 38000, emoji: "🍖" },
+      { id: 3, nombre: "AC/DC Nachos", desc: "Totopos crujientes, chili con carne, guacamole, jalapeños y queso.", precio: 22000, emoji: "🌮" },
+      { id: 4, nombre: "Sweet Child Wings", desc: "10 alitas bañadas en salsa búfalo o miel mostaza.", precio: 24000, emoji: "🍗" },
+      { id: 5, nombre: "Bohemian Milkshake", desc: "Malteada de chocolate oscuro con crema batida y trozos de brownie.", precio: 14000, emoji: "🥤" },
+      { id: 6, nombre: "Rolling Stone Beer", desc: "Cerveza artesanal tipo IPA bien fría (500 ml).", precio: 12000, emoji: "🍺" }
+    ];
+
+    let carrito = [];
+    let modalidad = "Para llevar";
+    let alertTimeout;
+
+    // 2. SONIDO DE ALERTA ROCK (SINTETIZADOR WEB AUDIO API)
+    function playRockSound(tipo) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth'; // Sonido tipo guitarra eléctrica
+        
+        if (tipo === 'success') {
+          osc.frequency.setValueAtTime(220, ctx.currentTime); // La
+          osc.frequency.setValueAtTime(330, ctx.currentTime + 0.12); // Mi
+          osc.frequency.setValueAtTime(440, ctx.currentTime + 0.24); // La octava
+        } else if (tipo === 'cancel') {
+          osc.frequency.setValueAtTime(300, ctx.currentTime);
+          osc.frequency.linearRampToValueAtTime(110, ctx.currentTime + 0.35);
+        } else {
+          osc.frequency.setValueAtTime(440, ctx.currentTime);
+        }
+
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.4);
+      } catch (e) {}
+    }
+
+    // 3. SISTEMA DE ALERTAS EN PANTALLA
+    function mostrarAlerta(titulo, mensaje, icono = "🎸", sonido = "info") {
+      const banner = document.getElementById("alert-banner");
+      document.getElementById("alert-title").innerText = titulo;
+      document.getElementById("alert-msg").innerText = mensaje;
+      document.getElementById("alert-icon").innerText = icono;
+
+      banner.classList.add("show");
+      playRockSound(sonido);
+
+      clearTimeout(alertTimeout);
+      alertTimeout = setTimeout(() => {
+        banner.classList.remove("show");
+      }, 4000);
+    }
+
+    // 4. RENDERIZAR MENÚ
+    function renderMenu() {
+      const container = document.getElementById("menu-container");
+      container.innerHTML = productos.map(p => `
+        <div class="product-card">
+          <div>
+            <div class="product-emoji">${p.emoji}</div>
+            <div class="product-name">${p.nombre}</div>
+            <div class="product-desc">${p.desc}</div>
+          </div>
+          <div class="product-footer">
+            <span class="product-price">$${p.precio.toLocaleString('es-CO')}</span>
+            <button class="btn-add" onclick="agregarAlCarrito(${p.id})">+ Agregar</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // 5. GESTIÓN DEL CARRITO
+    function agregarAlCarrito(id) {
+      const prod = productos.find(p => p.id === id);
+      const itemExistente = carrito.find(i => i.id === id);
+
+      if (itemExistente) {
+        itemExistente.cantidad++;
+      } else {
+        carrito.push({ ...prod, cantidad: 1 });
+      }
+
+      renderCarrito();
+      mostrarAlerta("Agregado al pedido", `${prod.nombre} añadido.`, "🔥", "info");
+    }
+
+    function cambiarCantidad(id, delta) {
+      const item = carrito.find(i => i.id === id);
+      if (!item) return;
+
+      item.cantidad += delta;
+      if (item.cantidad <= 0) {
+        carrito = carrito.filter(i => i.id !== id);
+      }
+      renderCarrito();
+    }
+
+    function renderCarrito() {
+      const container = document.getElementById("cart-items");
+      const totalEl = document.getElementById("cart-total-amount");
+
+      if (carrito.length === 0) {
+        container.innerHTML = `<div class="cart-empty">Aún no has agregado productos del menú.</div>`;
+        totalEl.innerText = "$0";
+        return;
+      }
+
+      let total = 0;
+      container.innerHTML = carrito.map(item => {
+        const subtotal = item.precio * item.cantidad;
+        total += subtotal;
+        return `
+          <div class="cart-item">
+            <div>
+              <strong>${item.nombre}</strong><br>
+              <small style="color:var(--text-muted)">$${subtotal.toLocaleString('es-CO')}</small>
+            </div>
+            <div class="cart-item-controls">
+              <button class="qty-btn" onclick="cambiarCantidad(${item.id}, -1)">-</button>
+              <span>${item.cantidad}</span>
+              <button class="qty-btn" onclick="cambiarCantidad(${item.id}, 1)">+</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      totalEl.innerText = `$${total.toLocaleString('es-CO')}`;
+    }
+
+    // 6. CAMBIAR MODALIDAD: PEDIR PARA LLEVAR vs EN MESA
+    function setModalidad(nuevaModalidad) {
+      modalidad = nuevaModalidad;
+      const esLlevar = modalidad === "Para llevar";
+
+      document.getElementById("btn-llevar").classList.toggle("active", esLlevar);
+      document.getElementById("btn-mesa").classList.toggle("active", !esLlevar);
+
+      document.getElementById("form-llevar").style.display = esLlevar ? "block" : "none";
+      document.getElementById("form-mesa").style.display = esLlevar ? "none" : "block";
+    }
+
+    // 7. CONFIRMAR PEDIDO
+    function confirmarPedido() {
+      if (carrito.length === 0) {
+        mostrarAlerta("Carrito vacío", "Agrega al menos un producto antes de pedir.", "⚠️", "cancel");
+        return;
+      }
+
+      let detalleCliente = "";
+      if (modalidad === "Para llevar") {
+        const nombre = document.getElementById("cliente-nombre").value.trim();
+        const tel = document.getElementById("cliente-telefono").value.trim();
+        const hora = document.getElementById("hora-recogida").value;
+
+        if (!nombre || !tel) {
+          mostrarAlerta("Faltan datos", "Escribe tu nombre y teléfono para recoger.", "⚠️", "cancel");
+          return;
+        }
+        detalleCliente = `<strong>Modalidad:</strong> 🥡 Para llevar<br>
+                          <strong>Cliente:</strong> ${nombre} (${tel})<br>
+                          <strong>Recogida:</strong> ${hora}`;
+      } else {
+        const mesa = document.getElementById("numero-mesa").value.trim();
+        const nombreMesa = document.getElementById("nombre-mesa").value.trim() || "Cliente";
+        if (!mesa) {
+          mostrarAlerta("Falta la mesa", "Indica tu número de mesa.", "⚠️", "cancel");
+          return;
+        }
+        detalleCliente = `<strong>Modalidad:</strong> 🍽️ En local (Mesa #${mesa})<br>
+                          <strong>Cliente:</strong> ${nombreMesa}`;
+      }
+
+      const totalTexto = document.getElementById("cart-total-amount").innerText;
+      const listaResumen = carrito.map(i => `${i.cantidad}x ${i.nombre}`).join(", ");
+
+      // Mostrar caja de pedido activo y ocultar botones de compra
+      document.getElementById("order-actions").style.display = "none";
+      const box = document.getElementById("active-order-box");
+      box.style.display = "block";
+      box.classList.remove("cancelled");
+
+      document.getElementById("order-badge").innerText = "✅ Pedido Confirmado";
+      document.getElementById("order-summary-text").innerHTML = `
+        ${detalleCliente}<br>
+        <strong>Orden:</strong> ${listaResumen}<br>
+        <strong>Total a pagar:</strong> ${totalTexto}
+      `;
+      document.getElementById("btn-cancel-confirmed").style.display = "block";
+      document.getElementById("btn-new-order").style.display = "none";
+
+      mostrarAlerta("¡Pedido enviado a cocina!", `Orden (${modalidad}) recibida con éxito.`, "🤘", "success");
+    }
+
+    // 8. CANCELAR ANTES DE CONFIRMAR (VACIAR CARRITO)
+    function cancelarCarrito() {
+      if (carrito.length === 0) return;
+      if (confirm("¿Seguro que quieres vaciar y cancelar el pedido actual?")) {
+        carrito = [];
+        renderCarrito();
+        mostrarAlerta("Pedido cancelado", "Se ha vaciado tu carrito.", "🗑️", "cancel");
+      }
+    }
+
+    // 9. CANCELAR PEDIDO YA CONFIRMADO
+    function cancelarPedidoConfirmado() {
+      if (confirm("¿Estás seguro de que deseas cancelar tu pedido en curso?")) {
+        const box = document.getElementById("active-order-box");
+        box.classList.add("cancelled");
+        document.getElementById("order-badge").innerText = "❌ Pedido Cancelado";
+        document.getElementById("btn-cancel-confirmed").style.display = "none";
+        document.getElementById("btn-new-order").style.display = "block";
+
+        mostrarAlerta("Pedido Cancelado", "Tu orden ha sido anulada correctamente.", "❌", "cancel");
+      }
+    }
+
+    // 10. REINICIAR PARA UN NUEVO PEDIDO
+    function reiniciarTodo() {
+      carrito = [];
+      renderCarrito();
+      document.getElementById("active-order-box").style.display = "none";
+      document.getElementById("order-actions").style.display = "flex";
+    }
+
+    // Inicializar
+    renderMenu();
+  </script>
+</body>
+</html>
